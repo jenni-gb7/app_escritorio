@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Windows.Forms;
 using AppSCC.vista;
 
@@ -11,7 +11,7 @@ namespace AppSCC
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form5()); 
+            Application.Run(new Form1());
         }
     }
 }

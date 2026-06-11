@@ -116,6 +116,105 @@ namespace AppSCC.vista
             };
             panelContenido.Controls.Add(tituloPrincipal);
 
+            // --- Panel azul con Total en Caja ---
+            Panel panelBalance = new Panel
+            {
+                Width = 600,
+                Height = 100,
+                Location = new Point(100, 180),
+                BackColor = Color.FromArgb(3, 24, 70)
+            };
+
+            Label lblTotalCaja = new Label
+            {
+                Text = "Total en Caja: $0.0",
+                Font = new Font("Segoe UI", 20, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = true,
+                Location = new Point(20, 30)
+            };
+            panelBalance.Controls.Add(lblTotalCaja);
+
+            // Botón Imprimir Reporte
+            Button btnImprimir = new Button
+            {
+                Text = "Imprimir Reporte",
+                Width = 200,
+                Height = 45,
+                Location = new Point(panelBalance.Right + 50, panelBalance.Top + 25),
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                ForeColor = Color.White,
+                BackColor = Color.Orange,
+                FlatStyle = FlatStyle.Flat
+            };
+            btnImprimir.FlatAppearance.BorderSize = 0;
+
+            // --- Título de desglose ---
+            Label lblDesglose = new Label
+            {
+                Text = "Desglose por Conceptos",
+                Font = new Font("Segoe UI", 16, FontStyle.Bold),
+                ForeColor = Color.Black,
+                AutoSize = true,
+                Location = new Point(100, 300)
+            };
+
+            // --- Tabla de conceptos ---
+            DataGridView tablaConceptos = new DataGridView
+            {
+                Location = new Point(100, 340),
+                Width = 900,
+                Height = 300,
+                BackgroundColor = Color.White,
+                AllowUserToAddRows = false,
+                ReadOnly = true,
+                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+            };
+
+            // Definir columnas
+            tablaConceptos.Columns.Add("Concepto", "Concepto");
+            tablaConceptos.Columns.Add("Cobros", "Número de Cobros");
+            tablaConceptos.Columns.Add("Subtotal", "Subtotal Recaudado");
+
+            // Agregar filas como en tus capturas
+            tablaConceptos.Rows.Add("Derecho de Piso (Venta Ambulante)", "0", "$0,00");
+            tablaConceptos.Rows.Add("Fiesta Patronal 2026", "0", "$0,00");
+            tablaConceptos.Rows.Add("Agua Potable Anual", "0", "$0,00");
+            tablaConceptos.Rows.Add("Derecho de Piso (Venta de Temporada o Fiestas Patronales)", "0", "$0,00");
+            tablaConceptos.Rows.Add("15 de Septiembre", "0", "$0,00");
+            tablaConceptos.Rows.Add("Semana Santa", "0", "$0,00");
+            tablaConceptos.Rows.Add("Fiestas Decembrinas y Navidad", "0", "$0,00");
+            tablaConceptos.Rows.Add("Recolección de Basura Anual", "0", "$0,00");
+            tablaConceptos.Rows.Add("Mantenimiento de Red de Drenaje Anual", "0", "$0,00");
+
+            // Nota al pie
+            Label lblNota = new Label
+            {
+                Text = "Este reporte refleja el total de ingresos netos registrados en el sistema SCC.\nSanta Catarina Ixtepeji, Oaxaca.",
+                Font = new Font("Segoe UI", 10, FontStyle.Italic),
+                ForeColor = Color.Gray,
+                AutoSize = true,
+                Location = new Point(100, 660)
+            };
+
+            // Agregar controles al panel central
+            panelContenido.Controls.Add(panelBalance);
+            panelContenido.Controls.Add(btnImprimir);
+            panelContenido.Controls.Add(lblDesglose);
+            panelContenido.Controls.Add(tablaConceptos);
+            panelContenido.Controls.Add(lblNota);
+
+
+
+            // Ajustar tamaños de columnas
+            tablaConceptos.Columns["Concepto"].Width = 400;   // más grande para mostrar nombres completos
+            tablaConceptos.Columns["Cobros"].Width = 150;
+            tablaConceptos.Columns["Subtotal"].Width = 200;
+
+            // Opcional: ajustar modo de autoajuste
+            tablaConceptos.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
+
+
             // Agregar todo al formulario
             this.Controls.Add(panelContenido);
             this.Controls.Add(panelMenu);

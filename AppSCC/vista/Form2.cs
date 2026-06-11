@@ -16,7 +16,7 @@ namespace AppSCC.vista
             this.WindowState = FormWindowState.Maximized;
             this.BackColor = Color.White;
 
-            // Panel superior (título general del sistema)
+   
             Panel panelSuperior = new Panel
             {
                 Dock = DockStyle.Top,
@@ -34,7 +34,7 @@ namespace AppSCC.vista
             };
             panelSuperior.Controls.Add(tituloSistema);
 
-            // Panel lateral (menú)
+         
             Panel panelMenu = new Panel
             {
                 Dock = DockStyle.Left,
@@ -42,7 +42,7 @@ namespace AppSCC.vista
                 BackColor = Color.FromArgb(3, 24, 70)
             };
 
-            // Icono y nombre de usuario
+            
             PictureBox iconoUsuario = new PictureBox
             {
                 Width = 60,
@@ -62,7 +62,6 @@ namespace AppSCC.vista
             panelMenu.Controls.Add(iconoUsuario);
             panelMenu.Controls.Add(nombreUsuario);
 
-            // Botones debajo del usuario
             string[] opciones = { "Dashboard", "Registrar Pago", "Balance General", "Historial de Pagos", "Configuración" };
             int y = 260;
             foreach (string texto in opciones)
@@ -79,6 +78,33 @@ namespace AppSCC.vista
                     FlatStyle = FlatStyle.Flat
                 };
                 btn.FlatAppearance.BorderSize = 0;
+              
+
+
+                btn.Click += (s, ev) =>
+                {
+                    if (texto == "Registrar Pago")
+                    {
+                        Form3 f3 = new Form3(); 
+                        f3.Show();
+                    }
+                    else if (texto == "Balance General")
+                    {
+                        Form4 f4= new Form4(); 
+                        f4.Show();
+                    }
+                    else if (texto == "Historial de Pagos")
+                    {
+                        Form5 f5 = new Form5(); 
+                        f5.Show();
+                    }
+                  
+                    else if (texto == "Dashboard")
+                    {
+                        MessageBox.Show("principal");
+                    }
+                };
+
                 panelMenu.Controls.Add(btn);
                 y += 60;
             }
@@ -98,25 +124,26 @@ namespace AppSCC.vista
             cerrarSesion.FlatAppearance.BorderSize = 0;
             panelMenu.Controls.Add(cerrarSesion);
 
-            // Panel central (contenido)
+            
             Panel panelContenido = new Panel
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.White
             };
 
-            // --- Título grande debajo del panel superior ---
+           
             Label tituloPrincipal = new Label
             {
                 Text = "Estado de Pagos Comunitarios",
                 Font = new Font("Segoe UI", 26, FontStyle.Bold),
                 ForeColor = Color.Black,
                 AutoSize = true,
-                Location = new Point(100, 100) // justo debajo del panel superior
+                Location = new Point(100, 100) 
             };
             panelContenido.Controls.Add(tituloPrincipal);
 
-            // Agregar todo al formulario
+          
+     
             this.Controls.Add(panelContenido);
             this.Controls.Add(panelMenu);
             this.Controls.Add(panelSuperior);

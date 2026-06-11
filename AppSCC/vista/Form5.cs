@@ -116,6 +116,91 @@ namespace AppSCC.vista
             };
             panelContenido.Controls.Add(tituloPrincipal);
 
+            // --- ComboBox de conceptos ---
+            Label lblConceptos = new Label
+            {
+                Text = "Conceptos:",
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                ForeColor = Color.Black,
+                AutoSize = true,
+                Location = new Point(100, 160)
+            };
+            ComboBox comboConceptos = new ComboBox
+            {
+                Location = new Point(200, 155),
+                Width = 200,
+                Font = new Font("Segoe UI", 12),
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            comboConceptos.Items.Add("Todos los Conceptos");
+            comboConceptos.SelectedIndex = 0;
+
+            // --- Buscador de ciudadano ---
+            Label lblBuscar = new Label
+            {
+                Text = "Buscar Ciudadano:",
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                ForeColor = Color.Black,
+                AutoSize = true,
+                Location = new Point(450, 160)
+            };
+            TextBox txtBuscar = new TextBox
+            {
+                Location = new Point(620, 155),
+                Width = 200,
+                Font = new Font("Segoe UI", 12),
+                PlaceholderText = "Nombre..."
+            };
+            Button btnBuscar = new Button
+            {
+                Text = "🔍",
+                Location = new Point(830, 155),
+                Width = 40,
+                Height = 30,
+                Font = new Font("Segoe UI", 12),
+                BackColor = Color.LightGray,
+                FlatStyle = FlatStyle.Flat
+            };
+            btnBuscar.FlatAppearance.BorderSize = 0;
+
+            // --- Tabla de historial ---
+            DataGridView tablaHistorial = new DataGridView
+            {
+                Location = new Point(100, 220),
+                Width = 900,
+                Height = 400,
+                BackgroundColor = Color.White,
+                AllowUserToAddRows = false,
+                ReadOnly = true,
+                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
+            };
+
+            // Definir columnas
+            tablaHistorial.Columns.Add("Concepto", "CONCEPTO");
+            tablaHistorial.Columns.Add("Nombre", "NOMBRE");
+            tablaHistorial.Columns.Add("Cantidad", "CANTIDAD");
+            tablaHistorial.Columns.Add("Fecha", "FECHA");
+            tablaHistorial.Columns.Add("Accion", "ACCIÓN");
+
+            // Ajustar tamaños de columnas
+            tablaHistorial.Columns["Concepto"].Width = 250;
+            tablaHistorial.Columns["Nombre"].Width = 200;
+            tablaHistorial.Columns["Cantidad"].Width = 150;
+            tablaHistorial.Columns["Fecha"].Width = 150;
+            tablaHistorial.Columns["Accion"].Width = 150;
+
+            // Mensaje inicial sin registros
+            tablaHistorial.Rows.Add("No se encontraron registros de pago", "", "", "", "");
+
+            // Agregar controles al panel central
+            panelContenido.Controls.Add(lblConceptos);
+            panelContenido.Controls.Add(comboConceptos);
+            panelContenido.Controls.Add(lblBuscar);
+            panelContenido.Controls.Add(txtBuscar);
+            panelContenido.Controls.Add(btnBuscar);
+            panelContenido.Controls.Add(tablaHistorial);
+
+
             // Agregar todo al formulario
             this.Controls.Add(panelContenido);
             this.Controls.Add(panelMenu);

@@ -16,7 +16,7 @@ namespace AppSCC.vista
             this.WindowState = FormWindowState.Maximized;
             this.BackColor = Color.White;
 
-            // Panel superior (título general del sistema)
+            
             Panel panelSuperior = new Panel
             {
                 Dock = DockStyle.Top,
@@ -115,6 +115,102 @@ namespace AppSCC.vista
                 Location = new Point(100, 100) // justo debajo del panel superior
             };
             panelContenido.Controls.Add(tituloPrincipal);
+
+            // --- Tarjeta: Impuestos ---
+            Panel cardImpuestos = new Panel
+            {
+                Width = 300,
+                Location = new Point(900, 180), // derecha
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            Label tituloImpuestos = new Label
+            {
+                Text = "Impuestos",
+                Location = new Point(20, 20),
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                ForeColor = Color.Red,
+                AutoSize = true
+            };
+            Label descImpuestos = new Label
+            {
+                Text = "Derechos de piso, venta ambulante y contribuciones obligatorias fijas.",
+                Location = new Point(20, 60),
+                Font = new Font("Segoe UI", 10, FontStyle.Regular),
+                ForeColor = Color.Black,
+                MaximumSize = new Size(260, 0), // ajusta ancho, alto dinámico
+                AutoSize = true
+            };
+            cardImpuestos.Controls.Add(tituloImpuestos);
+            cardImpuestos.Controls.Add(descImpuestos);
+
+            // --- Tarjeta: Cooperaciones ---
+            Panel cardCooperaciones = new Panel
+            {
+                Width = 300,
+                Location = new Point(550, 180), // centro
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            Label tituloCooperaciones = new Label
+            {
+                Text = "Cooperaciones",
+                Location = new Point(20, 20),
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                ForeColor = Color.Blue,
+                AutoSize = true
+            };
+            Label descCooperaciones = new Label
+            {
+                Text = "Festividades patronales, eventos comunitarios y tequios de Ixtepeji.",
+                Location = new Point(20, 60),
+                Font = new Font("Segoe UI", 10, FontStyle.Regular),
+                ForeColor = Color.Black,
+                MaximumSize = new Size(260, 0),
+                AutoSize = true
+            };
+            cardCooperaciones.Controls.Add(tituloCooperaciones);
+            cardCooperaciones.Controls.Add(descCooperaciones);
+
+            // --- Tarjeta: Servicios ---
+            Panel cardServicios = new Panel
+            {
+                Width = 300,
+                Location = new Point(200, 180), // izquierda
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink
+            };
+            Label tituloServicios = new Label
+            {
+                Text = "Servicios",
+                Location = new Point(20, 20),
+                Font = new Font("Segoe UI", 14, FontStyle.Bold),
+                ForeColor = Color.Green,
+                AutoSize = true
+            };
+            Label descServicios = new Label
+            {
+                Text = "Pagos y derechos de agua potable, drenaje, limpia y servicios públicos.",
+                Location = new Point(20, 60),
+                Font = new Font("Segoe UI", 10, FontStyle.Regular),
+                ForeColor = Color.Black,
+                MaximumSize = new Size(260, 0),
+                AutoSize = true
+            };
+            cardServicios.Controls.Add(tituloServicios);
+            cardServicios.Controls.Add(descServicios);
+
+            // Agregar las tarjetas al panel central
+            panelContenido.Controls.Add(cardImpuestos);
+            panelContenido.Controls.Add(cardCooperaciones);
+            panelContenido.Controls.Add(cardServicios);
+
 
             // Agregar todo al formulario
             this.Controls.Add(panelContenido);

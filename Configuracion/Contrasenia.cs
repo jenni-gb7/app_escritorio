@@ -5,10 +5,10 @@ namespace WinFormsScc.Configuracion
 {
     public static class Contrasenia
     {
-        // Generar hash seguro con PBKDF2
+        // Genera un hash seguro con PBKDF2
         public static string HashPassword(string password)
         {
-            // Generar salt aleatorio de 16 bytes
+            // Salt aleatorio de 16 bytes
             byte[] salt = new byte[16];
             using (var rng = RandomNumberGenerator.Create())
             {
@@ -28,7 +28,7 @@ namespace WinFormsScc.Configuracion
             return Convert.ToBase64String(hashBytes);
         }
 
-        // Verificar contraseña contra hash almacenado
+        // Verifica contraseña contra hash almacenado
         public static bool VerifyPassword(string password, string storedHash)
         {
             // Convertir Base64 a bytes

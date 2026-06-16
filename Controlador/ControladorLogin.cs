@@ -1,5 +1,4 @@
-﻿using System;
-using WinFormsScc.Modelo;
+﻿using WinFormsScc.Modelo;
 using WinFormsScc.DAO;
 using WinFormsScc.Configuracion;
 
@@ -14,26 +13,23 @@ namespace WinFormsScc.Controlador
             dao = new UsuarioDAO();
         }
 
-        // Iniciar sesión
         public bool IniciarSesion(string username, string password)
         {
             Usuario u = dao.Validar(username, password);
 
             if (u != null && !string.IsNullOrEmpty(u.Username))
             {
-                Sesion.UsuarioActual = u; // Guardar sesión
+                Sesion.UsuarioActual = u;
                 return true;
             }
             return false;
         }
 
-        // Cerrar sesión
         public void CerrarSesion()
         {
             Sesion.UsuarioActual = null;
         }
 
-        // Verificar acceso a formularios protegidos
         public bool TieneAcceso(string rolRequerido = null)
         {
             if (Sesion.UsuarioActual == null)

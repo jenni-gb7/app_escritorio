@@ -26,37 +26,47 @@ namespace WinFormsScc.Vista
             StartPosition = FormStartPosition.CenterScreen;
 
             // HEADER
-            panelHeader = new Panel();
-            panelHeader.Dock = DockStyle.Top;
-            panelHeader.Height = 70;
-            panelHeader.BackColor = Color.FromArgb(0, 28, 84);
+            panelHeader = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 70,
+                BackColor = Color.FromArgb(0, 28, 84)
+            };
 
-            Label lblTitulo = new Label();
-            lblTitulo.Text = "Sistema de Cobros Comunitarios";
-            lblTitulo.ForeColor = Color.White;
-            lblTitulo.Font = new Font("Segoe UI", 18, FontStyle.Bold);
-            lblTitulo.AutoSize = true;
-            lblTitulo.Location = new Point(500, 18);
+            Label lblTitulo = new Label
+            {
+                Text = "Sistema de Cobros Comunitarios",
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                AutoSize = true,
+                Location = new Point(500, 18)
+            };
 
             panelHeader.Controls.Add(lblTitulo);
 
             // MENU
-            panelMenu = new Panel();
-            panelMenu.Dock = DockStyle.Left;
-            panelMenu.Width = 280;
-            panelMenu.BackColor = Color.FromArgb(0, 28, 84);
+            panelMenu = new Panel
+            {
+                Dock = DockStyle.Left,
+                Width = 280,
+                BackColor = Color.FromArgb(0, 28, 84)
+            };
 
-            PictureBox foto = new PictureBox();
-            foto.Size = new Size(80, 80);
-            foto.Location = new Point(100, 25);
-            foto.BackColor = Color.White;
+            PictureBox foto = new PictureBox
+            {
+                Size = new Size(80, 80),
+                Location = new Point(100, 25),
+                BackColor = Color.White
+            };
 
-            Label lblUsuario = new Label();
-            lblUsuario.Text = Sesion.UsuarioActual?.Username ?? "Usuario";
-            lblUsuario.ForeColor = Color.White;
-            lblUsuario.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-            lblUsuario.AutoSize = true;
-            lblUsuario.Location = new Point(110, 120);
+            Label lblUsuario = new Label
+            {
+                Text = Sesion.UsuarioActual?.Username ?? "Usuario",
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                AutoSize = true,
+                Location = new Point(110, 120)
+            };
 
             panelMenu.Controls.Add(foto);
             panelMenu.Controls.Add(lblUsuario);
@@ -77,34 +87,32 @@ namespace WinFormsScc.Vista
             panelMenu.Controls.AddRange(new Control[] { btnDashboard, btnRegistrarPago, btnBalance, btnHistorial, btnConfiguracion });
 
             // BOTON SALIR
-            Button btnSalir = new Button();
-            btnSalir.Text = "Cerrar Sesión";
-            btnSalir.Size = new Size(230, 55);
-            btnSalir.Location = new Point(25, 650);
-            btnSalir.BackColor = Color.FromArgb(239, 79, 61);
-            btnSalir.ForeColor = Color.White;
-            btnSalir.FlatStyle = FlatStyle.Flat;
-            btnSalir.Font = new Font("Segoe UI", 11, FontStyle.Bold);
+            Button btnSalir = new Button
+            {
+                Text = "Cerrar Sesión",
+                Size = new Size(230, 55),
+                Location = new Point(25, 650),
+                BackColor = Color.FromArgb(239, 79, 61),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold)
+            };
 
             btnSalir.Click += (s, e) =>
             {
-                if (MessageBox.Show("¿Desea cerrar sesión?",
-                                    "Confirmación",
-                                    MessageBoxButtons.YesNo,
-                                    MessageBoxIcon.Question) == DialogResult.Yes)
-                {
-                    Sesion.UsuarioActual = null; // limpiar sesión
-                    this.Hide();
-                    loginForm.Show(); // volver al login
-                }
+                Sesion.UsuarioActual = null; // limpiar sesión
+                this.Hide();
+                loginForm.Show(); // usar la instancia recibida
             };
 
             panelMenu.Controls.Add(btnSalir);
 
             // PANEL CONTENIDO
-            panelContenido = new Panel();
-            panelContenido.Dock = DockStyle.Fill;
-            panelContenido.BackColor = Color.Gainsboro;
+            panelContenido = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.Gainsboro
+            };
 
             Controls.Add(panelContenido);
             Controls.Add(panelMenu);

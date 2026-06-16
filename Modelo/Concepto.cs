@@ -1,4 +1,6 @@
-﻿namespace WinFormsScc.Modelo
+﻿using System;
+
+namespace WinFormsScc.Modelo
 {
     public class Concepto
     {
@@ -8,6 +10,9 @@
         public double Monto_retardo { get; set; }
         public DateTime? Fecha_limite { get; set; }
         public string Tipo_concepto { get; set; }
+
+        public int Pagaron { get; set; }
+        public double TotalRecaudado { get; set; }
 
         public override string ToString()
         {

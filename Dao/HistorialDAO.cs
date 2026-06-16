@@ -10,111 +10,48 @@ namespace WinFormsScc.DAO
     {
         private Conexion cn = new Conexion();
 
-        // Listar pagos filtrados por concepto y ciudadano
-        public List<HistorialPago> Listar(string idConcepto, string busqueda)
+        public List<HistorialPago> Listar(string idFiesta, string nombreCiudadano)
         {
             List<HistorialPago> lista = new List<HistorialPago>();
 
-            string sql = @"SELECT p.id_pago, c.nombre_concepto, 
-                                  IFNULL(p.contribuyente_externo, ci.nombre) AS contribuyente, 
-                                  p.total, p.fecha_hora
+            string sql = @"SELECT p.id_pago, f.nombre_fiesta, c.nombre AS nombre_ciudadano, 
+                                  p.total AS monto, p.fecha
                            FROM pago p
-                           INNER JOIN concepto c ON p.id_concepto = c.id_concepto
-                           INNER JOIN ciudadano ci ON p.id_ciudadano = ci.id_ciudadano
-                           WHERE 1=1";
-
-            if (!string.IsNullOrEmpty(idConcepto))
-                sql += " AND c.id_concepto = @idConcepto";
-
-            if (!string.IsNullOrEmpty(busqueda))
-                sql += " AND (ci.nombre LIKE @busqueda OR p.contribuyente_externo LIKE @busqueda)";
-
-            sql += " ORDER BY p.fecha_hora DESC";
+                           INNER JOIN fiesta f ON p.id_fiesta = f.id_fiesta
+                           INNER JOIN ciudadano c ON p.id_ciudadano = c.id_ciudadano
+                           WHERE (@idFiesta IS NULL OR f.id_fiesta = @idFiesta)
+                             AND (@nombreCiudadano IS NULL OR c.nombre LIKE CONCAT('%', @nombreCiudadano, '%'))";
 
             try
             {
                 using (MySqlConnection con = cn.AbrirConexion())
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
                 {
-                    using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                    cmd.Parameters.AddWithValue("@idFiesta", string.IsNullOrEmpty(idFiesta) ? (object)DBNull.Value : idFiesta);
+                    cmd.Parameters.AddWithValue("@nombreCiudadano", string.IsNullOrEmpty(nombreCiudadano) ? (object)DBNull.Value : nombreCiudadano);
+
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
                     {
-                        if (!string.IsNullOrEmpty(idConcepto))
-                            cmd.Parameters.AddWithValue("@idConcepto", int.Parse(idConcepto));
-
-                        if (!string.IsNullOrEmpty(busqueda))
-                            cmd.Parameters.AddWithValue("@busqueda", "%" + busqueda + "%");
-
-                        using (MySqlDataReader dr = cmd.ExecuteReader())
+                        while (dr.Read())
                         {
-                            while (dr.Read())
+                            lista.Add(new HistorialPago
                             {
-                                HistorialPago h = new HistorialPago
-                                {
-                                    IdPago = dr.GetInt32("id_pago"),
-                                    NombreFiesta = dr.GetString("nombre_concepto"),
-                                    NombreCiudadano = dr.GetString("contribuyente"),
-                                    Monto = dr.GetDouble("total"),
-                                    Fecha = dr.GetDateTime("fecha_hora").ToString("dd/MM/yyyy HH:mm")
-                                };
-                                lista.Add(h);
-                            }
+                                IdPago = dr.GetInt32("id_pago"),
+                                NombreFiesta = dr.GetString("nombre_fiesta"),
+                                NombreCiudadano = dr.GetString("nombre_ciudadano"),
+                                Monto = dr.GetDouble("monto"),
+                                Fecha = dr.GetString("fecha")
+                            });
                         }
                     }
                 }
             }
             catch (Exception e)
             {
-                Console.WriteLine("Error HistorialDAO al listar: " + e.Message);
+                Console.WriteLine("Error en HistorialDAO: " + e.Message);
             }
 
             return lista;
-        }
-
-        // Buscar pago por ID
-        public HistorialPago BuscarPorId(int idPago)
-        {
-            HistorialPago h = null;
-
-            string sql = @"SELECT c.nombre_concepto, 
-                                  IFNULL(p.contribuyente_externo, ci.nombre) AS contribuyente, 
-                                  p.total, 
-                                  DATE_FORMAT(p.fecha_hora, '%d/%m/%Y') AS fecha, 
-                                  DATE_FORMAT(p.fecha_hora, '%h:%i %p') AS hora
-                           FROM pago p
-                           INNER JOIN concepto c ON p.id_concepto = c.id_concepto
-                           INNER JOIN ciudadano ci ON p.id_ciudadano = ci.id_ciudadano
-                           WHERE p.id_pago = @idPago";
-
-            try
-            {
-                using (MySqlConnection con = cn.AbrirConexion())
-                {
-                    using (MySqlCommand cmd = new MySqlCommand(sql, con))
-                    {
-                        cmd.Parameters.AddWithValue("@idPago", idPago);
-
-                        using (MySqlDataReader dr = cmd.ExecuteReader())
-                        {
-                            if (dr.Read())
-                            {
-                                h = new HistorialPago
-                                {
-                                    IdPago = idPago,
-                                    NombreFiesta = dr.GetString("nombre_concepto"),
-                                    NombreCiudadano = dr.GetString("contribuyente"),
-                                    Monto = dr.GetDouble("total"),
-                                    Fecha = dr.GetString("fecha") + ", " + dr.GetString("hora")
-                                };
-                            }
-                        }
-                    }
-                }
-            }
-            catch (Exception e)
-            {
-                Console.WriteLine("Error en HistorialDAO al buscar por ID: " + e.Message);
-            }
-
-            return h;
         }
     }
 }

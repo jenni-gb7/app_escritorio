@@ -11,6 +11,7 @@ namespace WinFormsScc
         private TextBox txtUsuario;
         private TextBox txtPassword;
         private Button btnLogin;
+        private CheckBox chkMostrar;
 
         public Login()
         {
@@ -20,7 +21,7 @@ namespace WinFormsScc
         private void CrearInterfaz()
         {
             Text = "Sistema de Cobros Comunitarios - Login";
-            Size = new Size(400, 300);
+            Size = new Size(500, 300);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.White;
 
@@ -37,8 +38,8 @@ namespace WinFormsScc
             // TextBox Usuario
             txtUsuario = new TextBox
             {
-                Location = new Point(150, 50),
-                Width = 180
+                Location = new Point(180, 50),
+                Width = 250
             };
             Controls.Add(txtUsuario);
 
@@ -52,21 +53,37 @@ namespace WinFormsScc
             };
             Controls.Add(lblPassword);
 
-            // TextBox Contraseña
+            // TextBox Contraseña (oculta caracteres con asteriscos)
             txtPassword = new TextBox
             {
-                Location = new Point(150, 100),
-                Width = 180,
-                UseSystemPasswordChar = true
+                Location = new Point(180, 100),
+                Width = 250,
+                PasswordChar = '*' // fuerza a que se vean como asteriscos
             };
             Controls.Add(txtPassword);
+
+            // Checkbox Mostrar contraseña
+            chkMostrar = new CheckBox
+            {
+                Text = "Mostrar contraseña",
+                Location = new Point(180, 130),
+                AutoSize = true
+            };
+            chkMostrar.CheckedChanged += (s, e) =>
+            {
+                if (chkMostrar.Checked)
+                    txtPassword.PasswordChar = '\0'; // muestra texto real
+                else
+                    txtPassword.PasswordChar = '*';  // vuelve a asteriscos
+            };
+            Controls.Add(chkMostrar);
 
             // Botón Login
             btnLogin = new Button
             {
                 Text = "Iniciar Sesión",
-                Location = new Point(150, 160),
-                Size = new Size(120, 40),
+                Location = new Point(180, 180),
+                Size = new Size(150, 40),
                 BackColor = Color.FromArgb(0, 120, 0),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat

@@ -20,23 +20,19 @@ namespace WinFormsScc.DAO
             try
             {
                 using (MySqlConnection con = cn.AbrirConexion())
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                using (MySqlDataReader dr = cmd.ExecuteReader())
                 {
-                    using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                    while (dr.Read())
                     {
-                        using (MySqlDataReader dr = cmd.ExecuteReader())
+                        Concepto c = new Concepto
                         {
-                            while (dr.Read())
-                            {
-                                Concepto c = new Concepto
-                                {
-                                    IdConcepto = dr.GetInt32("id_fiesta"),
-                                    NombreConcepto = dr.GetString("nombre_fiesta"),
-                                    MontoNormal = dr.GetDouble("monto_normal"),
-                                    MontoRetardo = dr.GetDouble("monto_retardo")
-                                };
-                                lista.Add(c);
-                            }
-                        }
+                            Id_concepto = dr.GetInt32("id_fiesta"),
+                            Nombre_concepto = dr.GetString("nombre_fiesta"),
+                            Monto_normal = dr.GetDouble("monto_normal"),
+                            Monto_retardo = dr.GetDouble("monto_retardo")
+                        };
+                        lista.Add(c);
                     }
                 }
             }
@@ -56,15 +52,13 @@ namespace WinFormsScc.DAO
             try
             {
                 using (MySqlConnection con = cn.AbrirConexion())
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
                 {
-                    using (MySqlCommand cmd = new MySqlCommand(sql, con))
-                    {
-                        cmd.Parameters.AddWithValue("@montoNormal", montoNormal);
-                        cmd.Parameters.AddWithValue("@montoRetardo", montoRetardo);
-                        cmd.Parameters.AddWithValue("@idFiesta", idFiesta);
+                    cmd.Parameters.AddWithValue("@montoNormal", montoNormal);
+                    cmd.Parameters.AddWithValue("@montoRetardo", montoRetardo);
+                    cmd.Parameters.AddWithValue("@idFiesta", idFiesta);
 
-                        return cmd.ExecuteNonQuery();
-                    }
+                    return cmd.ExecuteNonQuery();
                 }
             }
             catch (Exception e)

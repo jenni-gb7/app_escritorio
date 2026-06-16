@@ -11,7 +11,7 @@ namespace WinFormsScc.Configuracion
         public Conexion()
         {
             // Ajusta los valores según tu base de datos
-            string cadenaConexion = "Server=localhost;Database=sccsc;User ID=root;Password=1234;SslMode=none;";
+            string cadenaConexion = "Server=localhost;Database=sccsc;User ID=root;Password=1234";
             conexion = new MySqlConnection(cadenaConexion);
         }
 

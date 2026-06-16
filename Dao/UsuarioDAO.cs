@@ -9,7 +9,7 @@ namespace WinFormsScc.DAO
     {
         private readonly Conexion cn = new Conexion();
 
-        // Registrar nuevo usuario con contraseña segura
+        // Registrar nuevo usuario con hash PBKDF2
         public int Registrar(string username, string password, string rol)
         {
             if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
@@ -28,7 +28,7 @@ namespace WinFormsScc.DAO
                     cmd.Parameters.AddWithValue("@rol", rol);
 
                     cmd.ExecuteNonQuery();
-                    return (int)cmd.LastInsertedId; // devuelve el ID generado
+                    return (int)cmd.LastInsertedId;
                 }
             }
             catch (Exception e)
@@ -66,7 +66,7 @@ namespace WinFormsScc.DAO
                                 {
                                     Id = dr.GetInt32("id_usuario"),
                                     Username = dr.GetString("username"),
-                                    Password = storedHash,
+                                    Pasword = storedHash,
                                     Rol = dr.GetString("rol")
                                 };
                             }

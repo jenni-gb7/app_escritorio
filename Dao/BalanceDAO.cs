@@ -24,22 +24,18 @@ namespace WinFormsScc.DAO
             try
             {
                 using (MySqlConnection con = cn.AbrirConexion())
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                using (MySqlDataReader dr = cmd.ExecuteReader())
                 {
-                    using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                    while (dr.Read())
                     {
-                        using (MySqlDataReader dr = cmd.ExecuteReader())
+                        Concepto c = new Concepto
                         {
-                            while (dr.Read())
-                            {
-                                Concepto c = new Concepto
-                                {
-                                    NombreConcepto = dr.GetString("nombre_concepto"),
-                                    Pagaron = dr.GetInt32("num_cobros"),
-                                    TotalRecaudado = dr.GetDouble("monto_total")
-                                };
-                                lista.Add(c);
-                            }
-                        }
+                            Nombre_concepto = dr.GetString("nombre_concepto"),
+                            Pagaron = dr.GetInt32("num_cobros"),
+                            TotalRecaudado = dr.GetDouble("monto_total")
+                        };
+                        lista.Add(c);
                     }
                 }
             }

@@ -1,5 +1,6 @@
 
 
+using WinFormsScc.Configuracion;
 using WinFormsScc.Vista;
 
 namespace WinFormsScc

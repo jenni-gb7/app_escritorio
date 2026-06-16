@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using WinFormsScc.Modelo;
 using WinFormsScc.DAO;
 
@@ -14,7 +13,6 @@ namespace WinFormsScc.Controlador
             dao = new EstadisticaDAO();
         }
 
-        // Método para obtener las estadísticas generales
         public List<Concepto> ObtenerDatos()
         {
             return dao.Listar();

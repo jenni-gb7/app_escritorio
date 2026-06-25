@@ -1,76 +1,132 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 using WinFormsScc.Configuracion;
 using WinFormsScc.Modelo;
 
-namespace WinFormsScc.DAO
+namespace WinFormsScc.Dao
 {
     internal class CiudadanoDAO
     {
-        private Conexion cn = new Conexion();
+        private readonly Conexion cn = new Conexion();
 
-        // 🔍 Buscar por ID (ESTE ES EL QUE TE FALTA)
         public Ciudadano BuscarPorId(int id)
         {
-            string sql = "SELECT * FROM ciudadano WHERE id_ciudadano = @id";
+            string sql = @"SELECT id_ciudadano, nombre
+                           FROM ciudadano
+                           WHERE id_ciudadano = @id";
 
             try
             {
                 using (MySqlConnection con = cn.AbrirConexion())
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
                 {
-                    MySqlCommand cmd = new MySqlCommand(sql, con);
                     cmd.Parameters.AddWithValue("@id", id);
 
-                    var dr = cmd.ExecuteReader();
-
-                    if (dr.Read())
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
                     {
-                        return new Ciudadano
+                        if (dr.Read())
                         {
-                            Id = dr.GetInt32("id_ciudadano"),
-                            Nombre = dr.GetString("nombre")
-                        };
+                            return new Ciudadano
+                            {
+                                Id_ciudadano = Convert.ToInt32(dr["id_ciudadano"]),
+                                Nombre = dr["nombre"].ToString()
+                            };
+                        }
                     }
                 }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Console.WriteLine("Error en BuscarPorId: " + e.Message);
+                MessageBox.Show(
+                    "Error BuscarPorId:\n" + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
 
             return null;
         }
 
-        // 🔍 Buscar por nombre (por si no lo tienes completo)
         public Ciudadano BuscarPorNombre(string nombre)
         {
-            string sql = "SELECT * FROM ciudadano WHERE nombre = @nombre";
+            string sql = @"SELECT id_ciudadano, nombre
+                           FROM ciudadano
+                           WHERE nombre LIKE @nombre
+                           LIMIT 1";
 
             try
             {
                 using (MySqlConnection con = cn.AbrirConexion())
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
                 {
-                    MySqlCommand cmd = new MySqlCommand(sql, con);
-                    cmd.Parameters.AddWithValue("@nombre", nombre);
+                    cmd.Parameters.AddWithValue(
+                        "@nombre",
+                        "%" + nombre.Trim() + "%");
 
-                    var dr = cmd.ExecuteReader();
-
-                    if (dr.Read())
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
                     {
-                        return new Ciudadano
+                        if (dr.Read())
                         {
-                            Id = dr.GetInt32("id_ciudadano"),
-                            Nombre = dr.GetString("nombre")
-                        };
+                            return new Ciudadano
+                            {
+                                Id_ciudadano = Convert.ToInt32(dr["id_ciudadano"]),
+                                Nombre = dr["nombre"].ToString()
+                            };
+                        }
                     }
                 }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Console.WriteLine("Error en BuscarPorNombre: " + e.Message);
+                MessageBox.Show(
+                    "Error BuscarPorNombre:\n" + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
 
             return null;
+        }
+
+        public List<string> ListarPorInicial(string inicial)
+        {
+            List<string> nombres = new List<string>();
+
+            string sql = @"SELECT nombre
+                           FROM ciudadano
+                           WHERE nombre LIKE @inicial
+                           ORDER BY nombre";
+
+            try
+            {
+                using (MySqlConnection con = cn.AbrirConexion())
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue(
+                        "@inicial",
+                        inicial.Trim() + "%");
+
+                    using (MySqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            nombres.Add(dr["nombre"].ToString());
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Error ListarPorInicial:\n" + ex.Message,
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+
+            return nombres;
         }
     }
 }

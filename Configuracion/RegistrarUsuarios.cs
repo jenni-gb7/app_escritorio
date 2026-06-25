@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Windows.Forms;
-using WinFormsScc.DAO;
+using WinFormsScc.Dao;
 
 namespace WinFormsScc.Configuracion
 {

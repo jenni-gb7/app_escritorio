@@ -1,33 +1,20 @@
-﻿using System;
-using System.Data;
-using MySql.Data.MySqlClient;
+﻿using MySql.Data.MySqlClient;
 
 namespace WinFormsScc.Configuracion
 {
     internal class Conexion
     {
-        private MySqlConnection conexion;
+        private readonly string cadenaConexion =
+            "Server=localhost;Database=sccsc;User ID=root;Password=1234";
 
-        public Conexion()
-        {
-            // Ajusta los valores según tu base de datos
-            string cadenaConexion = "Server=localhost;Database=sccsc;User ID=root;Password=1234";
-            conexion = new MySqlConnection(cadenaConexion);
-        }
-
-        // Abrir conexión
         public MySqlConnection AbrirConexion()
         {
-            if (conexion.State == ConnectionState.Closed)
-                conexion.Open();
-            return conexion;
-        }
+            MySqlConnection conexion =
+                new MySqlConnection(cadenaConexion);
 
-        // Cerrar conexión
-        public void CerrarConexion()
-        {
-            if (conexion.State == ConnectionState.Open)
-                conexion.Close();
+            conexion.Open();
+
+            return conexion;
         }
     }
 }

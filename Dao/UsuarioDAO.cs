@@ -3,7 +3,7 @@ using MySql.Data.MySqlClient;
 using WinFormsScc.Modelo;
 using WinFormsScc.Configuracion;
 
-namespace WinFormsScc.DAO
+namespace WinFormsScc.Dao
 {
     internal class UsuarioDAO
     {

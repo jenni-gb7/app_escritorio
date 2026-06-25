@@ -2,95 +2,284 @@
 using System.Drawing;
 using System.Windows.Forms;
 using WinFormsScc.Controlador;
-using WinFormsScc.DAO;
 using WinFormsScc.Modelo;
+using System.Collections.Generic;
 
 namespace WinFormsScc.Vista
 {
-    public class Cooperacion : Form
+    public partial class Cooperacion : Form
     {
-        private TextBox txtCiudadano;
-        private ComboBox cmbConcepto;
-
-        private Label lblMonto;
-        private Label lblTotal;
-
-        private ControladorRegistro controlador;
+        private readonly CiudadanoControlador ciudadanoControlador = new CiudadanoControlador();
+        private readonly PagoControlador pagoControlador = new PagoControlador();
 
         public Cooperacion()
         {
-            controlador = new ControladorRegistro();
-            this.Load += LoadForm;
+            this.Load += Cooperacion_Load;
         }
 
-        private void LoadForm(object sender, EventArgs e)
+        private void Cooperacion_Load(object sender, EventArgs e)
         {
-            this.Size = new Size(700, 400);
+            this.WindowState = FormWindowState.Maximized;
+            this.BackColor = Color.White;
 
-            txtCiudadano = new TextBox { Location = new Point(200, 50), Width = 250 };
-
-            cmbConcepto = new ComboBox
+            // PANEL PRINCIPAL
+            Panel panelPrincipal = new Panel
             {
-                Location = new Point(200, 100),
-                Width = 250,
-                DropDownStyle = ComboBoxStyle.DropDownList
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(240, 240, 240)
             };
 
-            lblMonto = new Label { Location = new Point(200, 150), Width = 300 };
-            lblTotal = new Label { Location = new Point(200, 200), Width = 300, ForeColor = Color.Green };
-
-            Button btn = new Button { Text = "Registrar", Location = new Point(200, 250) };
-            btn.Click += Registrar;
-
-            this.Controls.AddRange(new Control[]
+            // TARJETA CENTRAL
+            Panel tarjeta = new Panel
             {
-                new Label { Text="Ciudadano:", Location=new Point(50,50)},
-                txtCiudadano,
-                new Label { Text="Concepto:", Location=new Point(50,100)},
-                cmbConcepto,
-                lblMonto,
-                lblTotal,
-                btn
-            });
+                Size = new Size(1200, 700),
+                BackColor = Color.White,
+                Location = new Point(150, 40)
+            };
 
-            CargarConceptos();
-        }
-
-        private void CargarConceptos()
-        {
-            cmbConcepto.DataSource = controlador.ObtenerConceptosCooperacion();
-            cmbConcepto.DisplayMember = "Nombre_concepto";
-
-            cmbConcepto.SelectionChangeCommitted += (s, e) =>
+            // PANEL SUPERIOR
+            Panel panelSuperior = new Panel
             {
-                if (cmbConcepto.SelectedItem is Concepto c)
+                Dock = DockStyle.Top,
+                Height = 90,
+                BackColor = Color.White
+            };
+
+            // BOTÓN REGRESAR
+            Button btnRegresar = new Button
+            {
+                Text = "←",
+                Font = new Font("Segoe UI", 24, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat,
+                Size = new Size(60, 60),
+                Location = new Point(20, 15),
+                BackColor = Color.White,
+                ForeColor = Color.Black,
+                Cursor = Cursors.Hand
+            };
+
+            btnRegresar.FlatAppearance.BorderSize = 0;
+
+            btnRegresar.Click += (s, ev) =>
+            {
+                Control controlPadre = this.Parent;
+
+                while (controlPadre != null && !(controlPadre is FrmPrincipal))
                 {
-                    lblMonto.Text = $"Cuota Normal: ${c.Monto_normal:F2}";
-                    lblTotal.Text = $"{c.Monto_normal:F2}";
+                    controlPadre = controlPadre.Parent;
+                }
+
+                FrmPrincipal principal = controlPadre as FrmPrincipal;
+
+                if (principal != null)
+                {
+                    principal.AbrirFormulario(new RegistroPago());
                 }
             };
-        }
 
-        private void Registrar(object sender, EventArgs e)
-        {
-            var cdao = new CiudadanoDAO();
-            var ciudadano = cdao.BuscarPorNombre(txtCiudadano.Text.Trim());
-
-            if (ciudadano == null)
+            // TÍTULO
+            Label tituloPrincipal = new Label
             {
-                MessageBox.Show("Ciudadano no encontrado");
-                return;
-            }
+                Text = "Registrar Pago",
+                Font = new Font("Segoe UI", 24, FontStyle.Regular),
+                AutoSize = true,
+                Location = new Point(100, 22),
+                ForeColor = Color.Black
+            };
 
-            var concepto = (Concepto)cmbConcepto.SelectedItem;
+            // BOTÓN COOPERACIÓN
+            Button btnCooperacion = new Button
+            {
+                Text = "COOPERACIÓN",
+                Size = new Size(160, 40),
+                Location = new Point(970, 20),
+                BackColor = Color.RoyalBlue,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand
+            };
 
-            var r = controlador.RegistrarPago(
-                concepto.Id_concepto,
-                ciudadano.Id,
-                concepto.Monto_normal
-            );
+            btnCooperacion.FlatAppearance.BorderSize = 0;
 
-            MessageBox.Show(r.Item2);
+            panelSuperior.Controls.Add(btnRegresar);
+            panelSuperior.Controls.Add(tituloPrincipal);
+            panelSuperior.Controls.Add(btnCooperacion);
+
+
+            Panel panelContenido = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White
+            };
+
+            // Nombre del Ciudadano con autocompletado
+            Label lblCiudadano = new Label { Text = "Nombre del Ciudadano:", Location = new Point(100, 120), Font = new Font("Segoe UI", 12), AutoSize = true };
+            TextBox txtCiudadano = new TextBox
+            {
+                Location = new Point(350, 115),
+                Width = 400,
+                PlaceholderText = "Escriba el nombre del Ciudadano",
+                AutoCompleteMode = AutoCompleteMode.SuggestAppend,
+                AutoCompleteSource = AutoCompleteSource.CustomSource
+            };
+            panelContenido.Controls.Add(lblCiudadano);
+            panelContenido.Controls.Add(txtCiudadano);
+
+            // Concepto de Cobro
+            Label lblConcepto = new Label { Text = "Concepto de Cobro:", Location = new Point(100, 170), Font = new Font("Segoe UI", 12), AutoSize = true };
+            ComboBox cmbConcepto = new ComboBox
+            {
+                Location = new Point(350, 165),
+                Width = 300,
+                Font = new Font("Segoe UI", 12),
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            panelContenido.Controls.Add(lblConcepto);
+            panelContenido.Controls.Add(cmbConcepto);
+
+            // Estado informativo
+            Label lblEstado = new Label { Location = new Point(350, 195), Width = 400, Font = new Font("Segoe UI", 11, FontStyle.Bold), AutoSize = true };
+            panelContenido.Controls.Add(lblEstado);
+
+            // Monto de Concepto
+            Label lblMontoTitulo = new Label { Text = "Monto de Concepto:", Location = new Point(100, 230), Font = new Font("Segoe UI", 12), AutoSize = true };
+            ComboBox cmbMonto = new ComboBox
+            {
+                Location = new Point(350, 225),
+                Width = 200,
+                Font = new Font("Segoe UI", 12),
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+            cmbMonto.Items.Add("Primero seleccione un concepto");
+            cmbMonto.SelectedIndex = 0;
+            panelContenido.Controls.Add(lblMontoTitulo);
+            panelContenido.Controls.Add(cmbMonto);
+
+            // Total a Confirmar
+            Label lblTotalTitulo = new Label { Text = "Total a Confirmar ($):", Location = new Point(100, 280), Font = new Font("Segoe UI", 12), AutoSize = true };
+            ComboBox cmbTotal = new ComboBox
+            {
+                Location = new Point(350, 275),
+                Width = 200,
+                Font = new Font("Segoe UI", 12),
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                ForeColor = Color.Green
+            };
+            cmbTotal.Items.Add("Primero seleccione un concepto");
+            cmbTotal.SelectedIndex = 0;
+            panelContenido.Controls.Add(lblTotalTitulo);
+            panelContenido.Controls.Add(cmbTotal);
+
+            // Botón Confirmar
+            Button btnConfirmar = new Button
+            {
+                Text = "Confirmar Registro",
+                Location = new Point(350, 330),
+                Width = 250,
+                Height = 50,
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                BackColor = Color.MediumBlue,
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+            btnConfirmar.FlatAppearance.BorderSize = 0;
+            btnConfirmar.Click += (s, ev) =>
+            {
+                var ciudadano = ciudadanoControlador.ObtenerPorNombre(txtCiudadano.Text.Trim());
+
+                if (ciudadano == null)
+                {
+                    MessageBox.Show("Seleccione un usuario válido. El nombre no existe en la base de datos.",
+                                    "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                if (cmbConcepto.SelectedItem is Concepto conceptoSeleccionado && cmbTotal.SelectedItem != null)
+                {
+                    double montoSeleccionado = Convert.ToDouble(cmbTotal.SelectedItem.ToString().Replace("$", ""));
+
+                    pagoControlador.RegistrarPago(
+                        ciudadano.Id_ciudadano,
+                        conceptoSeleccionado.Id_concepto,
+                        montoSeleccionado,
+                        ciudadano.Nombre
+                    );
+
+                    MessageBox.Show("Pago de cooperación registrado correctamente en la tabla 'pago'.",
+                                    "Confirmación",
+                                    MessageBoxButtons.OK,
+                                    MessageBoxIcon.Information);
+                }
+            };
+            panelContenido.Controls.Add(btnConfirmar);
+
+            tarjeta.Controls.Add(panelContenido);
+            tarjeta.Controls.Add(panelSuperior);
+
+            panelPrincipal.Controls.Add(tarjeta);
+
+            this.Controls.Clear();
+            this.Controls.Add(panelPrincipal);
+
+            // Cargar conceptos desde el controlador de cooperaciones
+            var cooperaciones = new CooperacionControlador().ObtenerCooperaciones();
+            cooperaciones.Insert(0, new Concepto { Id_concepto = 0, Nombre_concepto = "Seleccione concepto..." });
+
+            cmbConcepto.DataSource = cooperaciones;
+            cmbConcepto.DisplayMember = "Nombre_concepto";
+            cmbConcepto.ValueMember = "Id_concepto";
+
+            // Evento al seleccionar concepto
+            cmbConcepto.SelectedIndexChanged += (s, ev) =>
+            {
+                cmbMonto.Items.Clear();
+                cmbTotal.Items.Clear();
+
+                if (cmbConcepto.SelectedItem is Concepto c && c.Id_concepto != 0)
+                {
+                    lblEstado.Text = $"Concepto seleccionado: {c.Nombre_concepto}";
+                    lblEstado.ForeColor = Color.Black;
+
+                    cmbMonto.Items.Add($"Cuota Normal: ${c.Monto_normal:F2}");
+                    cmbMonto.Items.Add($"Cuota con Retardo: ${c.Monto_retardo:F2}");
+                    cmbMonto.SelectedIndex = 0;
+
+                    cmbTotal.Items.Add($"{c.Monto_normal:F2}");
+                    cmbTotal.SelectedIndex = 0;
+                }
+                else
+                {
+                    cmbMonto.Items.Add("Primero seleccione un concepto");
+                    cmbMonto.SelectedIndex = 0;
+
+                    cmbTotal.Items.Add("Primero seleccione un concepto");
+                    cmbTotal.SelectedIndex = 0;
+
+                    lblEstado.Text = "";
+                }
+            };
+
+            // Evento al cambiar monto → actualizar total
+            cmbMonto.SelectedIndexChanged += (s, ev) =>
+            {
+                if (cmbMonto.SelectedItem != null && cmbMonto.SelectedItem.ToString().Contains("$"))
+                {
+                    string valor = cmbMonto.SelectedItem.ToString().Split('$')[1];
+                    cmbTotal.Items.Clear();
+                    cmbTotal.Items.Add(valor);
+                    cmbTotal.SelectedIndex = 0;
+                }
+            };
+
+            // Autocompletado dinámico de ciudadanos
+            txtCiudadano.TextChanged += (s, ev) =>
+            {
+                AutoCompleteStringCollection nombres = new AutoCompleteStringCollection();
+                List<string> lista = ciudadanoControlador.ListarPorInicial(txtCiudadano.Text.Trim());
+                nombres.AddRange(lista.ToArray());
+                txtCiudadano.AutoCompleteCustomSource = nombres;
+            };
         }
     }
 }

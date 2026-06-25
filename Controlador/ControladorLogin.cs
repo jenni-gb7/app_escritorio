@@ -1,5 +1,5 @@
 ﻿using WinFormsScc.Modelo;
-using WinFormsScc.DAO;
+using WinFormsScc.Dao;
 using WinFormsScc.Configuracion;
 
 namespace WinFormsScc.Controlador

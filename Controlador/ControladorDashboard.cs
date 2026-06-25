@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using WinFormsScc.Modelo;
-using WinFormsScc.DAO;
+using WinFormsScc.Dao;
 
 namespace WinFormsScc.Controlador
 {

@@ -5,7 +5,7 @@ namespace WinFormsScc.Modelo
     public class Ciudadano
     {
         // Propiedades
-        public int Id { get; set; }
+        public int Id_ciudadano { get; set; }
         public string Nombre { get; set; }
 
         // Constructor vacío
@@ -14,7 +14,7 @@ namespace WinFormsScc.Modelo
         // Constructor con parámetros
         public Ciudadano(int id, string nombre)
         {
-            Id = id;
+            Id_ciudadano = id;
             Nombre = nombre;
         }
     }

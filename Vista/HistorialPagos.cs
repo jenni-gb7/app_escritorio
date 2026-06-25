@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using WinFormsScc.Controlador;
 
 namespace WinFormsScc.Vista
 {
     public partial class HistorialPagos : Form
     {
+        ConceptoControlador conceptoControlador = new ConceptoControlador();
         public HistorialPagos()
         {
             this.Load += HistorialPagos_Load;
@@ -49,11 +51,7 @@ namespace WinFormsScc.Vista
                 Font = new Font("Segoe UI", 12, FontStyle.Regular),
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
-            cmbConceptos.Items.Add("Todos los Conceptos");
-            cmbConceptos.Items.Add("Semana Santa");
-            cmbConceptos.Items.Add("Agua Potable Anual");
-            cmbConceptos.Items.Add("Fiesta Patronal 2026");
-            cmbConceptos.SelectedIndex = 0;
+
 
             Label lblBuscar = new Label
             {
@@ -71,6 +69,18 @@ namespace WinFormsScc.Vista
 
             panelContenido.Controls.Add(lblConceptos);
             panelContenido.Controls.Add(cmbConceptos);
+
+          
+
+            cmbConceptos.Items.Add("Todos los Conceptos");
+
+            foreach (var concepto in conceptoControlador.ListarConceptos())
+            {
+                cmbConceptos.Items.Add(concepto.Nombre_concepto);
+            }
+
+            cmbConceptos.SelectedIndex = 0;
+
             panelContenido.Controls.Add(lblBuscar);
             panelContenido.Controls.Add(txtBuscar);
 
@@ -104,8 +114,17 @@ namespace WinFormsScc.Vista
             };
             dgvHistorial.Columns.Add(colAccion);
 
-            // Ejemplo de fila
-            dgvHistorial.Rows.Add("Semana Santa", "Keila Reyes Martínez", "$1000.00", "2026-06-11 02:31:48");
+            PagoControlador controlador = new PagoControlador();
+
+            foreach (var pago in controlador.ObtenerHistorialPagos())
+            {
+                dgvHistorial.Rows.Add(
+                    pago.Concepto,
+                    pago.Nombre,
+                    "$" + pago.Total.ToString("N2"),
+                    pago.FechaHora.ToString("yyyy-MM-dd HH:mm:ss")
+                );
+            }
 
             dgvHistorial.CellClick += (s, ev) =>
             {
@@ -122,6 +141,44 @@ namespace WinFormsScc.Vista
 
             panelContenido.Controls.Add(dgvHistorial);
 
+            txtBuscar.TextChanged += (s, ev) =>
+            {
+                string texto = txtBuscar.Text.ToLower();
+
+                foreach (DataGridViewRow fila in dgvHistorial.Rows)
+                {
+                    if (fila.IsNewRow) continue;
+
+                    string nombre = fila.Cells["Nombre"].Value?.ToString().ToLower() ?? "";
+
+                    fila.Visible = nombre.Contains(texto);
+                }
+            };
+
+            cmbConceptos.SelectedIndexChanged += (s, ev) =>
+            {
+                string conceptoSeleccionado = cmbConceptos.Text;
+
+                foreach (DataGridViewRow fila in dgvHistorial.Rows)
+                {
+                    if (fila.IsNewRow) continue;
+
+                    string conceptoFila =
+                        fila.Cells["Concepto"].Value?.ToString() ?? "";
+
+                    if (conceptoSeleccionado == "Todos los Conceptos")
+                    {
+                        fila.Visible = true;
+                    }
+                    else
+                    {
+                        fila.Visible = conceptoFila.Equals(
+                            conceptoSeleccionado,
+                            StringComparison.OrdinalIgnoreCase
+                        );
+                    }
+                }
+            };
             // Agregar todo al formulario
             this.Controls.Add(panelContenido);
         }

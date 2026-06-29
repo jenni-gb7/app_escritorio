@@ -10,22 +10,27 @@ namespace WinFormsScc.Vista
         private Panel panelMenu;
         private Panel panelHeader;
         private Panel panelContenido;
-        private Form loginForm; // referencia al formulario de login
+        private Form loginForm;
 
         public FrmPrincipal(Form login)
         {
             loginForm = login;
+
+            this.WindowState = FormWindowState.Maximized;
+            this.BackColor = Color.Gainsboro;
+            this.StartPosition = FormStartPosition.CenterScreen;
+
+            this.Shown += FrmPrincipal_Shown;
+        }
+
+        private void FrmPrincipal_Shown(object sender, EventArgs e)
+        {
             CrearInterfaz();
+            AbrirFormulario(new Dashboard());
         }
 
         public void CrearInterfaz()
         {
-            Text = "Sistema de Cobros Comunitarios";
-            WindowState = FormWindowState.Maximized;
-            BackColor = Color.Gainsboro;
-            StartPosition = FormStartPosition.CenterScreen;
-
-            // HEADER
             panelHeader = new Panel
             {
                 Dock = DockStyle.Top,
@@ -44,7 +49,6 @@ namespace WinFormsScc.Vista
 
             panelHeader.Controls.Add(lblTitulo);
 
-            // MENU
             panelMenu = new Panel
             {
                 Dock = DockStyle.Left,
@@ -71,22 +75,42 @@ namespace WinFormsScc.Vista
             panelMenu.Controls.Add(foto);
             panelMenu.Controls.Add(lblUsuario);
 
-            // BOTONES
             Button btnDashboard = CrearBoton("Dashboard", 200);
             Button btnRegistrarPago = CrearBoton("Registrar Pago", 270);
             Button btnBalance = CrearBoton("Balance General", 340);
             Button btnHistorial = CrearBoton("Historial de Pagos", 410);
             Button btnConfiguracion = CrearBoton("Configuración", 480);
 
-            btnDashboard.Click += BtnDashboard_Click;
-            btnRegistrarPago.Click += BtnRegistrarPago_Click;
-            btnBalance.Click += BtnBalance_Click;
-            btnHistorial.Click += BtnHistorial_Click;
-            btnConfiguracion.Click += BtnConfiguracion_Click;
+            // Verificar si es administrador
+            bool esAdministrador = Sesion.UsuarioActual != null &&
+                                   Sesion.UsuarioActual.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
 
-            panelMenu.Controls.AddRange(new Control[] { btnDashboard, btnRegistrarPago, btnBalance, btnHistorial, btnConfiguracion });
+            // Solo el administrador verá el botón
+            btnConfiguracion.Visible = esAdministrador;
 
-            // BOTON SALIR
+            btnDashboard.Click += (s, e) => AbrirFormulario(new Dashboard());
+            btnRegistrarPago.Click += (s, e) => AbrirFormulario(new RegistroPago());
+            btnBalance.Click += (s, e) => AbrirFormulario(new BalanceGeneral());
+            btnHistorial.Click += (s, e) => AbrirFormulario(new HistorialPagos());
+
+            // Solo el administrador puede abrir Configuración
+            btnConfiguracion.Click += (s, e) =>
+            {
+                if (esAdministrador)
+                {
+                    AbrirFormulario(new ConfiguracionForm());
+                }
+            };
+
+            panelMenu.Controls.AddRange(new Control[]
+            {
+                btnDashboard,
+                btnRegistrarPago,
+                btnBalance,
+                btnHistorial,
+                btnConfiguracion
+            });
+
             Button btnSalir = new Button
             {
                 Text = "Cerrar Sesión",
@@ -100,14 +124,13 @@ namespace WinFormsScc.Vista
 
             btnSalir.Click += (s, e) =>
             {
-                Sesion.UsuarioActual = null; // limpiar sesión
+                Sesion.UsuarioActual = null;
                 this.Hide();
-                loginForm.Show(); // usar la instancia recibida
+                loginForm.Show();
             };
 
             panelMenu.Controls.Add(btnSalir);
 
-            // PANEL CONTENIDO
             panelContenido = new Panel
             {
                 Dock = DockStyle.Fill,
@@ -117,9 +140,6 @@ namespace WinFormsScc.Vista
             Controls.Add(panelContenido);
             Controls.Add(panelMenu);
             Controls.Add(panelHeader);
-
-            // Pantalla inicial
-            AbrirFormulario(new Dashboard());
         }
 
         private Button CrearBoton(string texto, int y)
@@ -138,18 +158,16 @@ namespace WinFormsScc.Vista
 
         public void AbrirFormulario(Form formulario)
         {
+            if (panelContenido == null) return;
+
             panelContenido.Controls.Clear();
+
             formulario.TopLevel = false;
             formulario.FormBorderStyle = FormBorderStyle.None;
             formulario.Dock = DockStyle.Fill;
+
             panelContenido.Controls.Add(formulario);
             formulario.Show();
         }
-
-        private void BtnDashboard_Click(object sender, EventArgs e) => AbrirFormulario(new Dashboard());
-        private void BtnRegistrarPago_Click(object sender, EventArgs e) => AbrirFormulario(new RegistroPago());
-        private void BtnBalance_Click(object sender, EventArgs e) => AbrirFormulario(new BalanceGeneral());
-        private void BtnHistorial_Click(object sender, EventArgs e) => AbrirFormulario(new HistorialPagos());
-        private void BtnConfiguracion_Click(object sender, EventArgs e) => AbrirFormulario(new Configuracion());
     }
 }

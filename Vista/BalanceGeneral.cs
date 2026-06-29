@@ -1,11 +1,18 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using WinFormsScc.Controlador;
 
 namespace WinFormsScc.Vista
 {
     public partial class BalanceGeneral : Form
     {
+        private readonly BalanceGeneralControlador balanceControlador =
+            new BalanceGeneralControlador();
+
+        private Label lblTotal;
+        private DataGridView dgvConceptos;
+
         public BalanceGeneral()
         {
             this.Load += BalanceGeneral_Load;
@@ -15,118 +22,203 @@ namespace WinFormsScc.Vista
         {
             this.WindowState = FormWindowState.Maximized;
             this.BackColor = Color.White;
+            this.Controls.Clear();
 
-            // Panel central (contenido principal)
+            
+
             Panel panelContenido = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.White
+                BackColor = Color.White,
+                AutoScroll = true
             };
 
-            // Título dentro del panel blanco
+            // TÍTULO
             Label tituloSistema = new Label
             {
                 Text = "Balance General",
-                Location = new Point(100, 40),
+                Location = new Point(25, 20),
                 Font = new Font("Segoe UI", 26, FontStyle.Bold),
-                ForeColor = Color.Black,
+                ForeColor = Color.FromArgb(33, 37, 41),
                 AutoSize = true
             };
+
             panelContenido.Controls.Add(tituloSistema);
 
-            // Caja de total disponible
+            // BOTÓN IMPRIMIR
+            Button btnImprimir = new Button
+            {
+                Text = "🖨  Imprimir Reporte",
+                Size = new Size(210, 45),
+                Location = new Point(1280, 25),
+                BackColor = Color.FromArgb(245, 133, 24),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+
+            btnImprimir.FlatAppearance.BorderSize = 0;
+
+            panelContenido.Controls.Add(btnImprimir);
+            btnImprimir.FlatAppearance.BorderSize = 0;
+
+            btnImprimir.Click += BtnImprimir_Click;
+
+            panelContenido.Controls.Add(btnImprimir);
+
+
+
+            // PANEL TOTAL
             Panel panelTotal = new Panel
             {
-                Width = 400,
-                Height = 100,
-                Location = new Point(100, 100),
-                BackColor = Color.FromArgb(3, 24, 70)
+                Size = new Size(1485, 160),
+                Location = new Point(25, 90),
+                BackColor = Color.FromArgb(52, 73, 94)
             };
 
-            Label lblTotal = new Label
+            // TEXTO SUPERIOR
+            Label lblTituloCaja = new Label
             {
-                Text = "Total Disponible: $1000.00",
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 20, FontStyle.Bold),
-                ForeColor = Color.White
-            };
-            panelTotal.Controls.Add(lblTotal);
-            panelContenido.Controls.Add(panelTotal);
-
-            // Label desglose
-            Label lblDesglose = new Label
-            {
-                Text = "Desglose por Conceptos",
-                Location = new Point(100, 220),
-                Font = new Font("Segoe UI", 16, FontStyle.Bold),
-                ForeColor = Color.Black,
+                Text = "TOTAL DISPONIBLE EN CAJA",
+                Location = new Point(40, 35),
+                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                ForeColor = Color.Gainsboro,
                 AutoSize = true
             };
+
+            panelTotal.Controls.Add(lblTituloCaja);
+
+            // TOTAL
+            lblTotal = new Label
+            {
+                Text = "$0.00",
+                Location = new Point(40, 75),
+                Font = new Font("Segoe UI", 34, FontStyle.Bold),
+                ForeColor = Color.White,
+                AutoSize = true
+            };
+
+            panelTotal.Controls.Add(lblTotal);
+
+            // ÍCONO
+            Label lblIcono = new Label
+            {
+                Text = "🏦",
+                Font = new Font("Segoe UI Emoji", 54),
+                ForeColor = Color.FromArgb(120, 140, 160),
+                AutoSize = true,
+                Location = new Point(1350, 40)
+            };
+
+            panelTotal.Controls.Add(lblIcono);
+
+            panelContenido.Controls.Add(panelTotal);
+
+            // DESGLOSE
+            Label lblDesglose = new Label
+            {
+                Text = "📋  Desglose por Conceptos",
+                Location = new Point(40, 300),
+                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                ForeColor = Color.FromArgb(90, 110, 130),
+                AutoSize = true
+            };
+
             panelContenido.Controls.Add(lblDesglose);
 
-            // DataGridView para conceptos
-            DataGridView dgvConceptos = new DataGridView
+            // TABLA
+            dgvConceptos = new DataGridView
             {
-                Location = new Point(100, 260),
-                Width = 800,
-                Height = 300,
+                Location = new Point(40, 350),
+                Size = new Size(1470, 420),
                 ReadOnly = true,
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
+                AllowUserToResizeRows = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White
+                BorderStyle = BorderStyle.None,
+                BackgroundColor = Color.White,
+                RowHeadersVisible = false,
+            
             };
 
-            dgvConceptos.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-            dgvConceptos.DefaultCellStyle.Font = new Font("Segoe UI", 11, FontStyle.Regular);
 
-            dgvConceptos.Columns.Add("Concepto", "Concepto");
-            dgvConceptos.Columns.Add("NumeroCobros", "Número de Cobros");
-            dgvConceptos.Columns.Add("Subtotal", "Subtotal Recaudado");
+            dgvConceptos.ColumnHeadersDefaultCellStyle.Font =
+                new Font("Segoe UI", 12, FontStyle.Bold);
 
-            // Filas de ejemplo
-            dgvConceptos.Rows.Add("Derecho de Piso (Venta Ambulante)", "0", "$0.00");
-            dgvConceptos.Rows.Add("Fiesta Patronal 2026", "0", "$0.00");
-            dgvConceptos.Rows.Add("Agua Potable Anual", "0", "$0.00");
-            dgvConceptos.Rows.Add("Derecho de Piso (Venta de Temporada o Fiestas Patronales)", "0", "$0.00");
-            dgvConceptos.Rows.Add("Semana Santa", "1", "$1000.00");
-            dgvConceptos.Rows.Add("Fiestas Decembrinas y Navidad", "0", "$0.00");
+            dgvConceptos.ColumnHeadersDefaultCellStyle.BackColor =
+                Color.White;
+
+            dgvConceptos.ColumnHeadersDefaultCellStyle.ForeColor =
+                Color.FromArgb(120, 140, 160);
+
+            dgvConceptos.EnableHeadersVisualStyles = false;
+
+            dgvConceptos.DefaultCellStyle.Font =
+                new Font("Segoe UI", 11);
+
+            dgvConceptos.DefaultCellStyle.SelectionBackColor =
+                Color.White;
+
+            dgvConceptos.DefaultCellStyle.SelectionForeColor =
+                Color.Black;
+
+            dgvConceptos.RowTemplate.Height = 45;
 
             panelContenido.Controls.Add(dgvConceptos);
 
-            // Botón imprimir
-            Button btnImprimir = new Button
-            {
-                Text = "Imprimir Reporte",
-                Location = new Point(950, 260),
-                Width = 200,
-                Height = 45,
-                Font = new Font("Segoe UI", 12, FontStyle.Bold),
-                BackColor = Color.Orange,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat
-            };
-            btnImprimir.FlatAppearance.BorderSize = 0;
-            btnImprimir.Click += (s, ev) =>
-            {
-                MessageBox.Show("Generando reporte de Balance General...", "Imprimir", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            };
-            panelContenido.Controls.Add(btnImprimir);
-
-            // Nota al pie
-            Label lblNota = new Label
-            {
-                Text = "Este reporte refleja el total de ingresos netos registrados en el sistema SCC.\nSanta Catarina Ixtepeji, Oaxaca.",
-                Location = new Point(100, 580),
-                Font = new Font("Segoe UI", 10, FontStyle.Italic),
-                ForeColor = Color.Gray,
-                AutoSize = true
-            };
-            panelContenido.Controls.Add(lblNota);
-
-            // Agregar todo al formulario
             this.Controls.Add(panelContenido);
+
+            // Encabezado fijo
+            dgvConceptos.ColumnHeadersHeight = 45;
+            dgvConceptos.ColumnHeadersHeightSizeMode =
+                DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+
+            CargarBalance();
+        }
+
+        private void CargarBalance()
+        {
+            double total = balanceControlador.ObtenerTotalDisponible();
+
+            lblTotal.Text = $"Total Disponible: ${total:##,##0.00}";
+
+            dgvConceptos.DataSource =
+                balanceControlador.ObtenerBalanceCompleto();
+
+            if (dgvConceptos.Columns.Contains("Id_concepto"))
+                dgvConceptos.Columns["Id_concepto"].Visible = false;
+
+            if (dgvConceptos.Columns.Contains("Monto_normal"))
+                dgvConceptos.Columns["Monto_normal"].Visible = false;
+
+            if (dgvConceptos.Columns.Contains("Monto_retardo"))
+                dgvConceptos.Columns["Monto_retardo"].Visible = false;
+
+            if (dgvConceptos.Columns.Contains("Fecha_limite"))
+                dgvConceptos.Columns["Fecha_limite"].Visible = false;
+
+            if (dgvConceptos.Columns.Contains("Tipo_concepto"))
+                dgvConceptos.Columns["Tipo_concepto"].Visible = false;
+
+            if (dgvConceptos.Columns.Contains("Nombre_concepto"))
+                dgvConceptos.Columns["Nombre_concepto"].HeaderText = "Concepto";
+
+            if (dgvConceptos.Columns.Contains("Pagaron"))
+                dgvConceptos.Columns["Pagaron"].HeaderText = "Número de Cobros";
+
+            if (dgvConceptos.Columns.Contains("TotalRecaudado"))
+            {
+                dgvConceptos.Columns["TotalRecaudado"].HeaderText = "Subtotal Recaudado";
+                dgvConceptos.Columns["TotalRecaudado"].DefaultCellStyle.Format = "$#,##0.00";
+            }
+        }
+
+        private void BtnImprimir_Click(object sender, EventArgs e)
+        {
+            FrmReporteBalance frm = new FrmReporteBalance();
+            frm.ShowDialog();
         }
     }
 }

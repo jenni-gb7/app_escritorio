@@ -31,11 +31,21 @@ namespace WinFormsScc.Dao
                                 Id_concepto = dr.GetInt32("id_concepto"),
                                 Nombre_concepto = dr.GetString("nombre_concepto"),
                                 Tipo_concepto = dr.GetString("tipo_concepto"),
-                                Monto_normal = dr.GetDouble("monto_normal"),
-                                Monto_retardo = dr.GetDouble("monto_retardo"),
-                                Fecha_limite = dr.IsDBNull(dr.GetOrdinal("fecha_limite"))
-                                               ? (DateTime?)null
-                                               : dr.GetDateTime("fecha_limite")
+
+                                Monto_normal =
+                                dr.IsDBNull(dr.GetOrdinal("monto_normal"))
+                                ? 0
+                                : dr.GetDouble("monto_normal"),
+
+                                                        Monto_retardo =
+                                dr.IsDBNull(dr.GetOrdinal("monto_retardo"))
+                                ? 0
+                                : dr.GetDouble("monto_retardo"),
+
+                                                        Fecha_limite =
+                                dr.IsDBNull(dr.GetOrdinal("fecha_limite"))
+                                ? (DateTime?)null
+                                : dr.GetDateTime("fecha_limite")
                             });
                         }
                     }

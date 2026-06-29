@@ -9,7 +9,7 @@ namespace WinFormsScc.Vista
     public partial class Impuesto : Form
     {
         private readonly ImpuestoControlador controlador = new ImpuestoControlador();
-
+        ErrorProvider error = new ErrorProvider();
         public Impuesto()
         {
             this.Load += Impuesto_Load;
@@ -118,7 +118,14 @@ namespace WinFormsScc.Vista
 
             // Nombre del Vendedor
             Label lblVendedor = new Label { Text = "Nombre del Vendedor / Empresa Externa:", Location = new Point(100, 170), Font = new Font("Segoe UI", 12), AutoSize = true };
-            TextBox txtVendedor = new TextBox { Location = new Point(450, 165), Width = 400, PlaceholderText = "Ingrese el nombre completo del contribuyente" };
+            TextBox txtVendedor = new TextBox
+            {
+                Location = new Point(500, 165),
+                Width = 500,
+                Height = 35,
+                Font = new Font("Segoe UI", 12),
+                PlaceholderText = "Ingrese el nombre completo del contribuyente"
+            };
             panelContenido.Controls.Add(lblVendedor);
             panelContenido.Controls.Add(txtVendedor);
 
@@ -219,6 +226,16 @@ namespace WinFormsScc.Vista
             btnConfirmar.FlatAppearance.BorderSize = 0;
             btnConfirmar.Click += (s, ev) =>
             {
+                error.Clear();
+
+                if (string.IsNullOrWhiteSpace(txtVendedor.Text))
+                {
+                    error.SetError(txtVendedor, "Rellene este campo.");
+                    txtVendedor.Focus();
+                    return;
+                }
+
+
                 if (cmbConcepto.SelectedItem is Concepto conceptoSeleccionado && cmbTotal.SelectedItem != null)
                 {
                     double montoSeleccionado = Convert.ToDouble(cmbTotal.SelectedItem.ToString());
@@ -229,10 +246,17 @@ namespace WinFormsScc.Vista
                         montoSeleccionado
                     );
 
-                    MessageBox.Show("Pago registrado correctamente como VENDEDOR AMBULANTE / FORÁNEO.",
-                                    "Confirmación",
-                                    MessageBoxButtons.OK,
-                                    MessageBoxIcon.Information);
+                    Control controlPadre = this.Parent;
+
+                    while (controlPadre != null && !(controlPadre is FrmPrincipal))
+                    {
+                        controlPadre = controlPadre.Parent;
+                    }
+
+                    FrmPrincipal principal = controlPadre as FrmPrincipal;
+
+                    FrmPagoExitoso frm = new FrmPagoExitoso(principal);
+                    frm.ShowDialog();
                 }
             };
             panelContenido.Controls.Add(btnConfirmar);
@@ -243,6 +267,11 @@ namespace WinFormsScc.Vista
 
             this.Controls.Clear();
             this.Controls.Add(panelPrincipal);
+
+            txtVendedor.TextChanged += (s, ev) =>
+            {
+                error.SetError(txtVendedor, "");
+            };
         }
     }
 }

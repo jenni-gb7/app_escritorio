@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 using WinFormsScc.Controlador;
 using WinFormsScc.Vista;
@@ -20,155 +21,271 @@ namespace WinFormsScc
 
         private void CrearInterfaz()
         {
-            Text = "Sistema de Cobros Comunitarios - Login";
-            Size = new Size(900, 500);
+            Text = "Sistema de Cobros Comunitarios";
+            WindowState = FormWindowState.Maximized;
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.White;
 
-            // Panel superior azul (encabezado con título centrado)
-            Panel panelTop = new Panel
+            Color azul = Color.FromArgb(7, 32, 86);
+
+   
+
+            Panel encabezado = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 60,
-                BackColor = Color.FromArgb(0, 51, 102)
+                Height = 55,
+                BackColor = azul
             };
-            Label lblHeader = new Label
-            {
-                Text = "Sistema de Cobros Comunitarios",
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleCenter,
-                Font = new Font("Segoe UI", 16, FontStyle.Bold),
-                ForeColor = Color.White
-            };
-            panelTop.Controls.Add(lblHeader);
-            Controls.Add(panelTop);
 
-            // Panel derecho azul (ocupa la mitad de la ventana)
-            Panel panelRight = new Panel
+            Controls.Add(encabezado);
+
+            Label lblTitulo = new Label
+            {
+                AutoSize = false,
+                Dock = DockStyle.Fill,
+                Text = "Sistema de Cobros Comunitarios",
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 20, FontStyle.Bold)
+            };
+
+            encabezado.Controls.Add(lblTitulo);
+
+       
+
+            Panel footer = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 45,
+                BackColor = azul
+            };
+
+            Controls.Add(footer);
+
+            Label lblFooter = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "© 2026 Desarrollado por Código Élite | Contacto: 9539535376",
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold)
+            };
+
+            footer.Controls.Add(lblFooter);
+
+        
+
+            Panel panelIzq = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White
+            };
+
+            Controls.Add(panelIzq);
+
+            Label lblComunidad = new Label
+            {
+                Text = "Santa Catarina Ixtepeji",
+                Font = new Font("Segoe UI", 22, FontStyle.Bold),
+                ForeColor = azul,
+                AutoSize = true,
+                Location = new Point(220, 60)
+            };
+
+            panelIzq.Controls.Add(lblComunidad);
+
+            PictureBox picLogo = new PictureBox
+            {
+                Size = new Size(600, 600),
+                SizeMode = PictureBoxSizeMode.Zoom
+            };
+
+            string rutaLogo = Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory,
+                "Recursos",
+                "logo.png");
+
+            if (File.Exists(rutaLogo))
+            {
+                picLogo.Image = Image.FromFile(rutaLogo);
+            }
+            else
+            {
+                picLogo.BorderStyle = BorderStyle.FixedSingle;
+                MessageBox.Show("No se encontró el logo.\n\n" + rutaLogo);
+            }
+
+            panelIzq.Controls.Add(picLogo);
+
+            panelIzq.Resize += (s, e) =>
+            {
+                lblComunidad.Left = (panelIzq.Width - lblComunidad.Width) / 2;
+                lblComunidad.Top = 30;
+
+                picLogo.Left = (panelIzq.Width - picLogo.Width) / 2;
+                picLogo.Top = (panelIzq.Height - picLogo.Height) / 2 + 20;
+            };
+
+            Panel panelDer = new Panel
             {
                 Dock = DockStyle.Right,
-                Width = this.Width / 2,
-                BackColor = Color.FromArgb(0, 51, 102)
+                Width = 550,
+                BackColor = azul
             };
-            Controls.Add(panelRight);
 
-            // Panel interno para centrar el formulario dentro del panel azul
-            Panel panelForm = new Panel
+            Controls.Add(panelDer);
+
+            PictureBox picUsuario = new PictureBox
             {
-                Size = new Size(300, 250),
-                BackColor = Color.Transparent
+                Size = new Size(120, 120),
+                Location = new Point(215, 80),
+                SizeMode = PictureBoxSizeMode.Zoom
             };
-            // Centrado dinámico
-            panelForm.Location = new Point(
-                (panelRight.Width - panelForm.Width) / 2,
-                (panelRight.Height - panelForm.Height) / 2
-            );
-            panelRight.Controls.Add(panelForm);
 
-            // Label Usuario
+            string rutaUsuario = Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory,
+                "Recursos",
+                "usuariop.jpg");
+
+            try
+            {
+                using (FileStream fs = new FileStream(rutaUsuario, FileMode.Open, FileAccess.Read))
+                {
+                    picUsuario.Image = Image.FromStream(fs);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+
+
+            panelDer.Controls.Add(picUsuario);
+
             Label lblUsuario = new Label
             {
-                Text = "Usuario:",
-                Location = new Point(20, 30),
+                Text = "Usuario",
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 16),
                 AutoSize = true,
-                Font = new Font("Segoe UI", 12, FontStyle.Bold),
-                ForeColor = Color.White
+                Location = new Point(235, 220)
             };
-            panelForm.Controls.Add(lblUsuario);
 
-            // TextBox Usuario
+            panelDer.Controls.Add(lblUsuario);
+
             txtUsuario = new TextBox
             {
-                Location = new Point(120, 30),
-                Width = 150
+                Size = new Size(320, 35),
+                Location = new Point(115, 260),
+                Font = new Font("Segoe UI", 12)
             };
-            panelForm.Controls.Add(txtUsuario);
 
-            // Label Contraseña
-            Label lblPassword = new Label
+            panelDer.Controls.Add(txtUsuario);
+
+            Label lblPass = new Label
             {
-                Text = "Contraseña:",
-                Location = new Point(20, 80),
+                Text = "Contraseña",
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 16),
                 AutoSize = true,
-                Font = new Font("Segoe UI", 12, FontStyle.Bold),
-                ForeColor = Color.White
+                Location = new Point(205, 330)
             };
-            panelForm.Controls.Add(lblPassword);
 
-            // TextBox Contraseña
+            panelDer.Controls.Add(lblPass);
+
             txtPassword = new TextBox
             {
-                Location = new Point(120, 80),
-                Width = 150,
-                PasswordChar = '*'
+                Size = new Size(320, 35),
+                Location = new Point(115, 370),
+                Font = new Font("Segoe UI", 12),
+                PasswordChar = '●'
             };
-            panelForm.Controls.Add(txtPassword);
 
-            // Checkbox Mostrar contraseña
+            panelDer.Controls.Add(txtPassword);
+
             chkMostrar = new CheckBox
             {
                 Text = "Mostrar contraseña",
-                Location = new Point(120, 110),
+                ForeColor = Color.White,
                 AutoSize = true,
-                ForeColor = Color.White
+                Location = new Point(115, 415),
+                BackColor = Color.Transparent
             };
+
             chkMostrar.CheckedChanged += (s, e) =>
             {
-                txtPassword.PasswordChar = chkMostrar.Checked ? '\0' : '*';
+                txtPassword.PasswordChar = chkMostrar.Checked ? '\0' : '●';
             };
-            panelForm.Controls.Add(chkMostrar);
 
-            // Botón Login
+            panelDer.Controls.Add(chkMostrar);
+
             btnLogin = new Button
             {
                 Text = "Iniciar Sesión",
-                Location = new Point(120, 150),
-                Size = new Size(150, 40),
-                BackColor = Color.FromArgb(0, 120, 0),
+                Size = new Size(320, 55),
+                Location = new Point(115, 460),
+                BackColor = Color.FromArgb(40, 180, 90),
                 ForeColor = Color.White,
+                Font = new Font("Segoe UI", 15, FontStyle.Bold),
                 FlatStyle = FlatStyle.Flat
             };
+
+            btnLogin.FlatAppearance.BorderSize = 0;
             btnLogin.Click += BtnLogin_Click;
-            panelForm.Controls.Add(btnLogin);
 
-            // Footer
-            Label lblFooter = new Label
-            {
-                Text = "© 2026 Desarrollado por Código Élite | Contacto: 9539535376",
-                Dock = DockStyle.Bottom,
-                Height = 30,
-                TextAlign = ContentAlignment.MiddleCenter,
-                ForeColor = Color.Gray
-            };
-            Controls.Add(lblFooter);
+            panelDer.Controls.Add(btnLogin);
 
-            // Ajustar centrado al redimensionar
-            panelRight.Resize += (s, e) =>
+            panelDer.Resize += (s, e) =>
             {
-                panelForm.Location = new Point(
-                    (panelRight.Width - panelForm.Width) / 2,
-                    (panelRight.Height - panelForm.Height) / 2
-                );
+                int centroX = panelDer.Width / 2;
+
+                picUsuario.Left = centroX - picUsuario.Width / 2;
+
+                lblUsuario.Left = centroX - lblUsuario.Width / 2;
+
+                txtUsuario.Left = centroX - txtUsuario.Width / 2;
+
+                lblPass.Left = centroX - lblPass.Width / 2;
+
+                txtPassword.Left = centroX - txtPassword.Width / 2;
+
+                chkMostrar.Left = centroX - txtPassword.Width / 2;
+
+                btnLogin.Left = centroX - btnLogin.Width / 2;
+
+                int inicioY = (panelDer.Height - 520) / 2;
+
+                picUsuario.Top = inicioY;
+                lblUsuario.Top = inicioY + 140;
+                txtUsuario.Top = inicioY + 180;
+                lblPass.Top = inicioY + 255;
+                txtPassword.Top = inicioY + 295;
+                chkMostrar.Top = inicioY + 345;
+                btnLogin.Top = inicioY + 390;
             };
         }
 
         private void BtnLogin_Click(object sender, EventArgs e)
         {
             ControladorLogin controlador = new ControladorLogin();
-            bool acceso = controlador.IniciarSesion(txtUsuario.Text, txtPassword.Text);
+
+            bool acceso = controlador.IniciarSesion(
+                txtUsuario.Text.Trim(),
+                txtPassword.Text);
 
             if (acceso)
             {
                 FrmPrincipal principal = new FrmPrincipal(this);
                 principal.Show();
-                this.Hide();
+                Hide();
             }
             else
             {
-                MessageBox.Show("El usuario o la contraseña no coinciden",
-                                "Error",
-                                MessageBoxButtons.OK,
-                                MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "El usuario o la contraseña no coinciden.",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
     }

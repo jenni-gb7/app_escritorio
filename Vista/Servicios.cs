@@ -11,7 +11,7 @@ namespace WinFormsScc.Vista
     {
         private readonly CiudadanoControlador ciudadanoControlador = new CiudadanoControlador();
         private readonly PagoControlador pagoControlador = new PagoControlador();
-
+        ErrorProvider error = new ErrorProvider();
         public Servicios()
         {
             this.Load += Servicios_Load;
@@ -230,6 +230,15 @@ namespace WinFormsScc.Vista
 
             btnConfirmar.Click += (s, ev) =>
             {
+                error.Clear();
+
+                if (string.IsNullOrWhiteSpace(txtCiudadano.Text))
+                {
+                    error.SetError(txtCiudadano, "Rellene este campo");
+                    txtCiudadano.Focus();
+                    return;
+                }
+
                 var ciudadano = ciudadanoControlador.ObtenerPorNombre(txtCiudadano.Text.Trim());
 
                 if (ciudadano == null)
@@ -249,18 +258,35 @@ namespace WinFormsScc.Vista
                     double montoSeleccionado =
                         Convert.ToDouble(cmbTotal.SelectedItem.ToString());
 
-                    pagoControlador.RegistrarPago(
-                        ciudadano.Id_ciudadano,
-                        conceptoSeleccionado.Id_concepto,
-                        montoSeleccionado,
-                        ciudadano.Nombre
-                    );
+                    bool registrado = pagoControlador.RegistrarPago(
+                    ciudadano.Id_ciudadano,
+                    conceptoSeleccionado.Id_concepto,
+                    montoSeleccionado,
+                    ciudadano.Nombre
+                );
 
-                    MessageBox.Show(
-                        "Pago registrado correctamente.",
-                        "Confirmación",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Information);
+                    if (!registrado)
+                    {
+                        MessageBox.Show(
+                            "Este ciudadano ya realizó el pago de este concepto.",
+                            "Pago duplicado",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+
+                        return;
+                    }
+
+                    Control controlPadre = this.Parent;
+
+                    while (controlPadre != null && !(controlPadre is FrmPrincipal))
+                    {
+                        controlPadre = controlPadre.Parent;
+                    }
+
+                    FrmPrincipal principal = controlPadre as FrmPrincipal;
+
+                    FrmPagoExitoso frm = new FrmPagoExitoso(principal);
+                    frm.ShowDialog();
                 }
             };
 
@@ -336,6 +362,7 @@ namespace WinFormsScc.Vista
             // AUTOCOMPLETADO
             txtCiudadano.TextChanged += (s, ev) =>
             {
+                error.SetError(txtCiudadano, "");
                 AutoCompleteStringCollection nombres =
                     new AutoCompleteStringCollection();
 

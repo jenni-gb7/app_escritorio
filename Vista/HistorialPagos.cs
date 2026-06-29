@@ -8,179 +8,240 @@ namespace WinFormsScc.Vista
     public partial class HistorialPagos : Form
     {
         ConceptoControlador conceptoControlador = new ConceptoControlador();
+        PagoControlador pagoControlador = new PagoControlador();
+
         public HistorialPagos()
         {
             this.Load += HistorialPagos_Load;
         }
+
+        DataGridView dgvHistorial;
+        ComboBox cmbConceptos;
+        TextBox txtBuscar;
 
         private void HistorialPagos_Load(object sender, EventArgs e)
         {
             this.WindowState = FormWindowState.Maximized;
             this.BackColor = Color.White;
 
-            // Panel central (contenido principal)
             Panel panelContenido = new Panel
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.White
             };
 
-            // Título dentro del panel blanco
+            Panel panelTop = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 80,
+                BackColor = Color.White
+            };
+
+            Label lblRegresar = new Label
+            {
+                Text = "←",
+                Font = new Font("Segoe UI", 28),
+                Location = new Point(10, 15),
+                AutoSize = true,
+                ForeColor = Color.SlateGray,
+                Cursor = Cursors.Hand
+            };
+
             Label tituloSistema = new Label
             {
                 Text = "Historial de Pagos",
-                Location = new Point(100, 40),
+                Location = new Point(70, 20),
                 Font = new Font("Segoe UI", 26, FontStyle.Bold),
-                ForeColor = Color.Black,
+                ForeColor = Color.FromArgb(33, 37, 41),
                 AutoSize = true
             };
-            panelContenido.Controls.Add(tituloSistema);
 
-            // Filtros arriba
+            panelTop.Controls.Add(lblRegresar);
+            panelTop.Controls.Add(tituloSistema);
+
+            Panel panelFiltros = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 100,
+                BackColor = Color.White
+            };
+
             Label lblConceptos = new Label
             {
-                Text = "Conceptos:",
-                Location = new Point(100, 100),
-                Font = new Font("Segoe UI", 12, FontStyle.Regular),
+                Text = "Conceptos",
+                Location = new Point(460, 10),
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
                 AutoSize = true
             };
-            ComboBox cmbConceptos = new ComboBox
+
+            cmbConceptos = new ComboBox
             {
-                Location = new Point(200, 95),
-                Width = 200,
-                Font = new Font("Segoe UI", 12, FontStyle.Regular),
+                Location = new Point(460, 40),
+                Width = 570,
+                Font = new Font("Segoe UI", 14),
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
 
-
             Label lblBuscar = new Label
             {
-                Text = "Buscar Ciudadano:",
-                Location = new Point(450, 100),
-                Font = new Font("Segoe UI", 12, FontStyle.Regular),
+                Text = "Buscar Ciudadano",
+                Location = new Point(1055, 10),
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
                 AutoSize = true
             };
-            TextBox txtBuscar = new TextBox
+
+            txtBuscar = new TextBox
             {
-                Location = new Point(620, 95),
-                Width = 250,
-                Font = new Font("Segoe UI", 12, FontStyle.Regular)
+                Location = new Point(1055, 40),
+                Width = 320,
+                Font = new Font("Segoe UI", 14),
+                PlaceholderText = "Nombre..."
             };
 
-            panelContenido.Controls.Add(lblConceptos);
-            panelContenido.Controls.Add(cmbConceptos);
-
-          
+            panelFiltros.Controls.Add(lblConceptos);
+            panelFiltros.Controls.Add(cmbConceptos);
+            panelFiltros.Controls.Add(lblBuscar);
+            panelFiltros.Controls.Add(txtBuscar);
 
             cmbConceptos.Items.Add("Todos los Conceptos");
 
             foreach (var concepto in conceptoControlador.ListarConceptos())
-            {
                 cmbConceptos.Items.Add(concepto.Nombre_concepto);
-            }
 
             cmbConceptos.SelectedIndex = 0;
 
-            panelContenido.Controls.Add(lblBuscar);
-            panelContenido.Controls.Add(txtBuscar);
-
-            // DataGridView para historial
-            DataGridView dgvHistorial = new DataGridView
+            dgvHistorial = new DataGridView
             {
-                Location = new Point(100, 160),
-                Width = 1000,
-                Height = 400,
+                Dock = DockStyle.Fill,
                 ReadOnly = true,
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
+                AllowUserToResizeRows = false,
+                RowHeadersVisible = false,
+                BorderStyle = BorderStyle.None,
+                BackgroundColor = Color.White,
+                GridColor = Color.FromArgb(230, 230, 230),
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                MultiSelect = false,
+                EnableHeadersVisualStyles = false,
+                CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal
             };
 
-            dgvHistorial.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 12, FontStyle.Bold);
-            dgvHistorial.DefaultCellStyle.Font = new Font("Segoe UI", 11, FontStyle.Regular);
+            dgvHistorial.ColumnHeadersHeight = 60;
+
+            dgvHistorial.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+            {
+                BackColor = Color.FromArgb(248, 248, 248),
+                ForeColor = Color.Gray,
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                Alignment = DataGridViewContentAlignment.MiddleCenter
+            };
+
+            dgvHistorial.DefaultCellStyle = new DataGridViewCellStyle
+            {
+                Font = new Font("Segoe UI", 12),
+                ForeColor = Color.FromArgb(40, 40, 40),
+                SelectionBackColor = Color.White,
+                SelectionForeColor = Color.Black,
+                Padding = new Padding(10),
+                Alignment = DataGridViewContentAlignment.MiddleCenter
+            };
+
+            dgvHistorial.RowTemplate.Height = 70;
 
             dgvHistorial.Columns.Add("Concepto", "CONCEPTO");
             dgvHistorial.Columns.Add("Nombre", "NOMBRE");
             dgvHistorial.Columns.Add("Cantidad", "CANTIDAD");
             dgvHistorial.Columns.Add("Fecha", "FECHA");
 
-            // Columna de acción con botón
             DataGridViewButtonColumn colAccion = new DataGridViewButtonColumn
             {
+                Name = "Accion",
                 HeaderText = "ACCIÓN",
-                Text = "Reimprimir",
-                UseColumnTextForButtonValue = true
+                Text = "🖨 Reimprimir",
+                UseColumnTextForButtonValue = true,
+                FlatStyle = FlatStyle.Flat
             };
+
             dgvHistorial.Columns.Add(colAccion);
 
-            PagoControlador controlador = new PagoControlador();
+            dgvHistorial.Columns["Concepto"].FillWeight = 35;
+            dgvHistorial.Columns["Nombre"].FillWeight = 25;
+            dgvHistorial.Columns["Cantidad"].FillWeight = 15;
+            dgvHistorial.Columns["Fecha"].FillWeight = 15;
+            dgvHistorial.Columns["Accion"].FillWeight = 15;
 
-            foreach (var pago in controlador.ObtenerHistorialPagos())
+            CargarTabla("Todos los Conceptos", "");
+
+            cmbConceptos.SelectedIndexChanged += (s, ev) =>
+            {
+                CargarTabla(cmbConceptos.SelectedItem.ToString(), txtBuscar.Text);
+            };
+
+            txtBuscar.TextChanged += (s, ev) =>
+            {
+                CargarTabla(cmbConceptos.SelectedItem.ToString(), txtBuscar.Text);
+            };
+
+            dgvHistorial.CellFormatting += (s, ev) =>
+            {
+                if (ev.ColumnIndex == 4 && ev.RowIndex >= 0)
+                {
+                    dgvHistorial.Rows[ev.RowIndex].Cells[4].Style.BackColor =
+                        Color.FromArgb(232, 243, 255);
+
+                    dgvHistorial.Rows[ev.RowIndex].Cells[4].Style.ForeColor =
+                        Color.RoyalBlue;
+                }
+            };
+
+            dgvHistorial.CellClick += (s, ev) =>
+            {
+                if (ev.RowIndex >= 0 && ev.ColumnIndex == 4)
+                {
+                    string concepto = dgvHistorial.Rows[ev.RowIndex].Cells["Concepto"].Value.ToString();
+                    string nombre = dgvHistorial.Rows[ev.RowIndex].Cells["Nombre"].Value.ToString();
+
+                    MessageBox.Show(
+                        $"Reimprimiendo recibo:\n\nConcepto: {concepto}\nNombre: {nombre}",
+                        "Reimprimir",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+            };
+
+            lblRegresar.Click += (s, ev) =>
+            {
+                Control controlPadre = this.Parent;
+
+                while (controlPadre != null && !(controlPadre is FrmPrincipal))
+                    controlPadre = controlPadre.Parent;
+
+                if (controlPadre is FrmPrincipal principal)
+                    principal.AbrirFormulario(new Dashboard());
+            };
+
+            panelContenido.Controls.Add(dgvHistorial);
+            panelContenido.Controls.Add(panelFiltros);
+            panelContenido.Controls.Add(panelTop);
+
+            this.Controls.Add(panelContenido);
+        }
+
+        private void CargarTabla(string concepto, string nombre)
+        {
+            dgvHistorial.Rows.Clear();
+
+            foreach (var pago in pagoControlador.FiltrarPagos(concepto, nombre))
             {
                 dgvHistorial.Rows.Add(
                     pago.Concepto,
                     pago.Nombre,
                     "$" + pago.Total.ToString("N2"),
-                    pago.FechaHora.ToString("yyyy-MM-dd HH:mm:ss")
+                    pago.FechaHora.ToString("yyyy-MM-dd\nHH:mm:ss")
                 );
             }
-
-            dgvHistorial.CellClick += (s, ev) =>
-            {
-                if (ev.ColumnIndex == dgvHistorial.Columns["ACCIÓN"].Index && ev.RowIndex >= 0)
-                {
-                    string concepto = dgvHistorial.Rows[ev.RowIndex].Cells["Concepto"].Value.ToString();
-                    string nombre = dgvHistorial.Rows[ev.RowIndex].Cells["Nombre"].Value.ToString();
-                    MessageBox.Show($"Reimprimiendo recibo:\nConcepto: {concepto}\nNombre: {nombre}",
-                                    "Reimprimir",
-                                    MessageBoxButtons.OK,
-                                    MessageBoxIcon.Information);
-                }
-            };
-
-            panelContenido.Controls.Add(dgvHistorial);
-
-            txtBuscar.TextChanged += (s, ev) =>
-            {
-                string texto = txtBuscar.Text.ToLower();
-
-                foreach (DataGridViewRow fila in dgvHistorial.Rows)
-                {
-                    if (fila.IsNewRow) continue;
-
-                    string nombre = fila.Cells["Nombre"].Value?.ToString().ToLower() ?? "";
-
-                    fila.Visible = nombre.Contains(texto);
-                }
-            };
-
-            cmbConceptos.SelectedIndexChanged += (s, ev) =>
-            {
-                string conceptoSeleccionado = cmbConceptos.Text;
-
-                foreach (DataGridViewRow fila in dgvHistorial.Rows)
-                {
-                    if (fila.IsNewRow) continue;
-
-                    string conceptoFila =
-                        fila.Cells["Concepto"].Value?.ToString() ?? "";
-
-                    if (conceptoSeleccionado == "Todos los Conceptos")
-                    {
-                        fila.Visible = true;
-                    }
-                    else
-                    {
-                        fila.Visible = conceptoFila.Equals(
-                            conceptoSeleccionado,
-                            StringComparison.OrdinalIgnoreCase
-                        );
-                    }
-                }
-            };
-            // Agregar todo al formulario
-            this.Controls.Add(panelContenido);
         }
     }
 }

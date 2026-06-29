@@ -14,13 +14,11 @@ namespace WinFormsScc.Controlador
             configDAO = new ConfiguracionDAO();
         }
 
-        // Método para listar todas las festividades
         public List<Concepto> ListarFestividades()
         {
             return configDAO.ListarFestividades();
         }
 
-        // Método para actualizar cuotas
         public bool ActualizarCuotas(int idConcepto, double montoNormal, double montoRetardo)
         {
             try
@@ -30,9 +28,19 @@ namespace WinFormsScc.Controlador
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error al actualizar cuotas: " + ex.Message);
+                Console.WriteLine("Error: " + ex.Message);
                 return false;
             }
+        }
+
+        public bool InsertarFestividad(string nombre, double montoNormal, double montoRetardo)
+        {
+            return configDAO.InsertarFestividad(nombre, montoNormal, montoRetardo) > 0;
+        }
+
+        public bool EliminarFestividad(int idFiesta)
+        {
+            return configDAO.EliminarFestividad(idFiesta) > 0;
         }
     }
 }

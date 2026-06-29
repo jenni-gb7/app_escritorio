@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using System.Drawing.Drawing2D;
 
 namespace WinFormsScc.Vista
 {
@@ -9,6 +10,7 @@ namespace WinFormsScc.Vista
         public RegistroPago()
         {
             this.Load += new EventHandler(RegistroPago_Load);
+
         }
 
         private void RegistroPago_Load(object sender, EventArgs e)
@@ -85,8 +87,8 @@ namespace WinFormsScc.Vista
         {
             Button card = new Button
             {
-                Width = 300,
-                Height = 160,
+                Width = 330,
+                Height = 360,
                 Location = ubicacion,
                 BackColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
@@ -94,37 +96,41 @@ namespace WinFormsScc.Vista
                 Text = ""
             };
 
-            card.FlatAppearance.BorderColor = Color.LightGray;
+            card.FlatAppearance.BorderColor = Color.Gainsboro;
             card.FlatAppearance.BorderSize = 1;
+            RedondearControl(card, 25);
 
             PictureBox pic = new PictureBox
             {
                 Image = icono,
-                Width = 40,
-                Height = 40,
-                Location = new Point(20, 20),
-                SizeMode = PictureBoxSizeMode.StretchImage,
-                BackColor = Color.Transparent
+                Width = 65,
+                Height = 65,
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.Transparent,
+                Location = new Point((card.Width - 65) / 2, 40)
             };
 
             Label lblTitulo = new Label
             {
                 Text = titulo,
-                Location = new Point(70, 25),
-                Font = new Font("Segoe UI", 14, FontStyle.Bold),
-                ForeColor = colorTitulo,
-                AutoSize = true,
+                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                Width = card.Width,
+                Height = 40,
+                Location = new Point(0, 125),
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Color.FromArgb(40, 40, 40),
                 BackColor = Color.Transparent
             };
 
             Label lblDescripcion = new Label
             {
                 Text = descripcion,
-                Location = new Point(20, 70),
-                Font = new Font("Segoe UI", 10, FontStyle.Regular),
-                ForeColor = Color.Black,
-                MaximumSize = new Size(260, 0),
-                AutoSize = true,
+                Font = new Font("Segoe UI", 11),
+                Width = 270,
+                Height = 80,
+                Location = new Point(30, 180),
+                TextAlign = ContentAlignment.TopCenter,
+                ForeColor = Color.DimGray,
                 BackColor = Color.Transparent
             };
 
@@ -189,5 +195,20 @@ namespace WinFormsScc.Vista
                 principal.AbrirFormulario(new Impuesto());
             }
         }
+
+        private void RedondearControl(Control control, int radio)
+        {
+            GraphicsPath ruta = new GraphicsPath();
+
+            ruta.AddArc(0, 0, radio, radio, 180, 90);
+            ruta.AddArc(control.Width - radio, 0, radio, radio, 270, 90);
+            ruta.AddArc(control.Width - radio, control.Height - radio, radio, radio, 0, 90);
+            ruta.AddArc(0, control.Height - radio, radio, radio, 90, 90);
+            ruta.CloseFigure();
+
+            control.Region = new Region(ruta);
+        }
+
+
     }
 }

@@ -8,18 +8,27 @@ namespace WinFormsScc.Controlador
     {
         private readonly PagoDAO dao = new PagoDAO();
 
-        // Registrar un pago
-        public void RegistrarPago(int idCiudadano, int idConcepto, double total, string contribuyenteExterno = null)
+        public bool RegistrarPago(
+            int idCiudadano,
+            int idConcepto,
+            double total,
+            string contribuyenteExterno = null)
         {
-            dao.RegistrarPago(idCiudadano, idConcepto, total, contribuyenteExterno);
+            return dao.RegistrarPago(
+                idCiudadano,
+                idConcepto,
+                total,
+                contribuyenteExterno);
         }
 
-        // Obtener lista de pagos
         public List<PagoHistorial> ObtenerHistorialPagos()
         {
             return dao.ObtenerHistorialPagos();
         }
 
-
+        public List<PagoHistorial> FiltrarPagos(string concepto, string nombre)
+        {
+            return dao.FiltrarPagos(concepto, nombre);
+        }
     }
 }

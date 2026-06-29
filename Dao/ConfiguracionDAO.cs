@@ -67,5 +67,52 @@ namespace WinFormsScc.Dao
                 return 0;
             }
         }
+
+        public int InsertarFestividad(string nombre, double montoNormal, double montoRetardo)
+        {
+            string sql = @"INSERT INTO fiesta
+                   (nombre_fiesta, monto_normal, monto_retardo)
+                   VALUES
+                   (@nombre, @normal, @retardo)";
+
+            try
+            {
+                using (MySqlConnection con = cn.AbrirConexion())
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@nombre", nombre);
+                    cmd.Parameters.AddWithValue("@normal", montoNormal);
+                    cmd.Parameters.AddWithValue("@retardo", montoRetardo);
+
+                    return cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error al insertar festividad: " + e.Message);
+                return 0;
+            }
+        }
+
+        public int EliminarFestividad(int idFiesta)
+        {
+            string sql = "DELETE FROM fiesta WHERE id_fiesta=@id";
+
+            try
+            {
+                using (MySqlConnection con = cn.AbrirConexion())
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@id", idFiesta);
+
+                    return cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine("Error al eliminar festividad: " + e.Message);
+                return 0;
+            }
+        }
     }
 }

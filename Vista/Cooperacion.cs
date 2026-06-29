@@ -11,7 +11,7 @@ namespace WinFormsScc.Vista
     {
         private readonly CiudadanoControlador ciudadanoControlador = new CiudadanoControlador();
         private readonly PagoControlador pagoControlador = new PagoControlador();
-
+        ErrorProvider error = new ErrorProvider();
         public Cooperacion()
         {
             this.Load += Cooperacion_Load;
@@ -138,9 +138,15 @@ namespace WinFormsScc.Vista
             panelContenido.Controls.Add(lblConcepto);
             panelContenido.Controls.Add(cmbConcepto);
 
-            // Estado informativo
-            Label lblEstado = new Label { Location = new Point(350, 195), Width = 400, Font = new Font("Segoe UI", 11, FontStyle.Bold), AutoSize = true };
-            panelContenido.Controls.Add(lblEstado);
+            Label lblVigencia = new Label
+            {
+                Location = new Point(350, 205),
+                AutoSize = true,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                ForeColor = Color.Green
+            };
+
+            panelContenido.Controls.Add(lblVigencia);
 
             // Monto de Concepto
             Label lblMontoTitulo = new Label { Text = "Monto de Concepto:", Location = new Point(100, 230), Font = new Font("Segoe UI", 12), AutoSize = true };
@@ -186,30 +192,61 @@ namespace WinFormsScc.Vista
             btnConfirmar.FlatAppearance.BorderSize = 0;
             btnConfirmar.Click += (s, ev) =>
             {
+
+                error.Clear();
+
+                if (string.IsNullOrWhiteSpace(txtCiudadano.Text))
+                {
+                    error.SetError(txtCiudadano, "Rellene este campo");
+                    txtCiudadano.Focus();
+                    return;
+                }
+
                 var ciudadano = ciudadanoControlador.ObtenerPorNombre(txtCiudadano.Text.Trim());
+
+               
 
                 if (ciudadano == null)
                 {
                     MessageBox.Show("Seleccione un usuario válido. El nombre no existe en la base de datos.",
                                     "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
+
                 }
 
                 if (cmbConcepto.SelectedItem is Concepto conceptoSeleccionado && cmbTotal.SelectedItem != null)
                 {
                     double montoSeleccionado = Convert.ToDouble(cmbTotal.SelectedItem.ToString().Replace("$", ""));
 
-                    pagoControlador.RegistrarPago(
-                        ciudadano.Id_ciudadano,
-                        conceptoSeleccionado.Id_concepto,
-                        montoSeleccionado,
-                        ciudadano.Nombre
-                    );
+                    bool registrado = pagoControlador.RegistrarPago(
+                    ciudadano.Id_ciudadano,
+                    conceptoSeleccionado.Id_concepto,
+                    montoSeleccionado,
+                    ciudadano.Nombre
+                );
 
-                    MessageBox.Show("Pago de cooperación registrado correctamente en la tabla 'pago'.",
-                                    "Confirmación",
-                                    MessageBoxButtons.OK,
-                                    MessageBoxIcon.Information);
+                    if (!registrado)
+                    {
+                        MessageBox.Show(
+                            "Este ciudadano ya realizó el pago de este concepto.",
+                            "Pago duplicado",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+
+                        return;
+                    }
+
+                    Control controlPadre = this.Parent;
+
+                    while (controlPadre != null && !(controlPadre is FrmPrincipal))
+                    {
+                        controlPadre = controlPadre.Parent;
+                    }
+
+                    FrmPrincipal principal = controlPadre as FrmPrincipal;
+
+                    FrmPagoExitoso frm = new FrmPagoExitoso(principal);
+                    frm.ShowDialog();
                 }
             };
             panelContenido.Controls.Add(btnConfirmar);
@@ -236,27 +273,73 @@ namespace WinFormsScc.Vista
                 cmbMonto.Items.Clear();
                 cmbTotal.Items.Clear();
 
-                if (cmbConcepto.SelectedItem is Concepto c && c.Id_concepto != 0)
+                if (cmbConcepto.SelectedItem is Concepto c &&
+                    c.Id_concepto != 0)
                 {
-                    lblEstado.Text = $"Concepto seleccionado: {c.Nombre_concepto}";
-                    lblEstado.ForeColor = Color.Black;
+                    double montoAplicado;
 
-                    cmbMonto.Items.Add($"Cuota Normal: ${c.Monto_normal:F2}");
-                    cmbMonto.Items.Add($"Cuota con Retardo: ${c.Monto_retardo:F2}");
+                    if (c.Fecha_limite.HasValue)
+                    {
+                        if (DateTime.Today <= c.Fecha_limite.Value.Date)
+                        {
+                            lblVigencia.Text =
+                                $"✓ Vigente hasta el {c.Fecha_limite.Value:dd 'de' MMMM 'de' yyyy}. Tarifa aplicada: NORMAL.";
+
+                            lblVigencia.ForeColor = Color.Green;
+
+                            montoAplicado = c.Monto_normal;
+
+                            cmbMonto.Items.Add(
+                                $"Monto Normal: ${c.Monto_normal:N2}");
+                        }
+                        else
+                        {
+                            lblVigencia.Text =
+                                $"⚠ Vencido el {c.Fecha_limite.Value:dd 'de' MMMM 'de' yyyy}. Tarifa aplicada: TARDÍA.";
+
+                            lblVigencia.ForeColor = Color.Red;
+
+                            montoAplicado = c.Monto_retardo;
+
+                            cmbMonto.Items.Add(
+                                $"Monto Retardo: ${c.Monto_retardo:N2}");
+                        }
+                    }
+                    else
+                    {
+                        lblVigencia.Text =
+                            "Sin fecha límite definida.";
+
+                        lblVigencia.ForeColor =
+                            Color.Black;
+
+                        montoAplicado =
+                            c.Monto_normal;
+
+                        cmbMonto.Items.Add(
+                            $"Monto Normal: ${c.Monto_normal:N2}");
+                    }
+
                     cmbMonto.SelectedIndex = 0;
 
-                    cmbTotal.Items.Add($"{c.Monto_normal:F2}");
+                    cmbTotal.Items.Add(
+                        montoAplicado.ToString("N2"));
+
                     cmbTotal.SelectedIndex = 0;
                 }
                 else
                 {
-                    cmbMonto.Items.Add("Primero seleccione un concepto");
+                    lblVigencia.Text = "";
+
+                    cmbMonto.Items.Add(
+                        "Primero seleccione un concepto");
+
                     cmbMonto.SelectedIndex = 0;
 
-                    cmbTotal.Items.Add("Primero seleccione un concepto");
-                    cmbTotal.SelectedIndex = 0;
+                    cmbTotal.Items.Add(
+                        "Primero seleccione un concepto");
 
-                    lblEstado.Text = "";
+                    cmbTotal.SelectedIndex = 0;
                 }
             };
 
@@ -275,6 +358,8 @@ namespace WinFormsScc.Vista
             // Autocompletado dinámico de ciudadanos
             txtCiudadano.TextChanged += (s, ev) =>
             {
+                error.SetError(txtCiudadano, "");
+
                 AutoCompleteStringCollection nombres = new AutoCompleteStringCollection();
                 List<string> lista = ciudadanoControlador.ListarPorInicial(txtCiudadano.Text.Trim());
                 nombres.AddRange(lista.ToArray());
